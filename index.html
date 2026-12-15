@@ -1,822 +1,653 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>寿司クリッカー</title>
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>寿司クリッカー Ver.2.1</title>
 
 <style>
-
+*{box-sizing:border-box}
 body{
-margin:0;
-font-family:sans-serif;
-background:#fff5f0;
-text-align:center;
-touch-action:manipulation;
-overflow:hidden;
+ margin:0;
+ font-family:sans-serif;
+ background:#fff5f0;
+ text-align:center;
+ touch-action:manipulation;
 }
-
 .screen{
-display:none;
-height:100vh;
-overflow-y:auto;
-padding-bottom:100px;
-box-sizing:border-box;
+ display:none;
+ height:100vh;
+ overflow-y:auto;
+ padding-bottom:100px;
 }
-
-.active{
-display:block;
+.active{display:block}
+h1{font-size:36px;margin:15px}
+.startBtn,.shopBtn{
+ font-size:20px;
+ padding:10px 20px;
+ border:0;
+ border-radius:10px;
+ background:#ffcc80;
+ margin:5px;
 }
-
-h1{
-margin-top:20px;
-font-size:52px;
-}
-
-#title h1{
-margin-top:140px;
-line-height:1.2;
-}
-
-.startBtn{
-font-size:32px;
-padding:20px 50px;
-border:none;
-border-radius:12px;
-background:#ffcc80;
-}
-
-/* ステータス横並び */
-
 .stats{
-
-display:flex;
-justify-content:center;
-gap:30px;
-
-font-size:24px;
-
-margin-top:20px;
-margin-bottom:20px;
-
-flex-wrap:wrap;
-
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ font-size:18px;
+ margin:15px;
+ flex-wrap:wrap;
 }
-
 .statBox{
-
-background:white;
-
-padding:15px 20px;
-
-border-radius:16px;
-
-min-width:120px;
-
-box-shadow:0 4px 10px rgba(0,0,0,0.1);
-
+ background:white;
+ padding:10px;
+ border-radius:10px;
+ box-shadow:0 2px 5px #0002;
+ min-width:85px;
 }
-
-/* 寿司位置 */
-
 #sushiArea{
-
-width:100%;
-
-display:flex;
-justify-content:center;
-align-items:center;
-
-margin-top:20px;
-margin-bottom:120px;
-
+ margin:20px;
+ display:flex;
+ justify-content:center;
 }
-
-/* 寿司 */
-
 #sushi{
-
-width:320px;
-max-width:70vw;
-
-display:block;
-
-transition:0.1s;
-
+ width:200px;
+ max-width:60vw;
+ transition:.1s;
+ user-select:none;
 }
-
-/* 下メニュー */
-
 #menu{
-position:fixed;
-bottom:0;
-left:0;
-
-width:100%;
-display:flex;
-
-background:white;
-border-top:2px solid #ddd;
-z-index:999;
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ display:flex;
+ background:white;
+ border-top:1px solid #ddd;
+ z-index:99;
 }
-
 #menu button{
-flex:1;
-font-size:26px;
-padding:20px;
-border:none;
-background:white;
+ flex:1;
+ font-size:18px;
+ padding:15px 5px;
+ border:0;
+ background:white;
 }
-
-/* ショップ */
-
-.shopItem{
-margin-bottom:35px;
-}
-
-.shopBtn{
-font-size:20px;
-padding:12px;
-margin:5px;
-border:none;
-border-radius:10px;
-background:#ffcc80;
-}
-
-/* セーブ表示 */
-
 #saveText{
-position:fixed;
-top:10px;
-right:10px;
-
-background:rgba(0,0,0,0.7);
-color:white;
-
-padding:8px 12px;
-border-radius:10px;
-
-font-size:16px;
-
-display:none;
-
-z-index:1000;
+ position:fixed;
+ top:10px;
+ right:10px;
+ background:#333;
+ color:white;
+ padding:5px 10px;
+ border-radius:5px;
+ display:none;
+ z-index:100;
 }
-
+#adminBadge{
+ display:none;
+ color:#b8860b;
+ font-weight:bold;
+ margin:10px;
+}
+#adminModal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0009;
+ z-index:200;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+}
+#adminBox{
+ background:white;
+ padding:25px;
+ border-radius:15px;
+ width:100%;
+ max-width:350px;
+}
+#adminPassword{
+ width:100%;
+ font-size:18px;
+ padding:10px;
+ margin:12px 0;
+}
+.modalBtn{
+ font-size:17px;
+ padding:10px 18px;
+ border:0;
+ border-radius:8px;
+ margin:5px;
+ background:#ffcc80;
+}
+#firebaseStatus{
+ font-size:12px;
+ color:#777;
+ margin:10px;
+}
 </style>
 </head>
 
 <body>
 
-<!-- セーブ通知 -->
-
-<div id="saveText">
-💾 セーブ完了
-</div>
+<div id="saveText">💾 セーブ完了</div>
 
 <!-- タイトル -->
-
 <div id="title" class="screen active">
+ <h1>🍣寿司クリッカー</h1>
 
-<h1>
-寿司<br>
-クリッカー
-</h1>
+ <input id="nameInput"
+ type="text"
+ placeholder="名前を入力"
+ maxlength="20"
+ style="font-size:18px;padding:8px;text-align:center;">
 
-<div style="margin-top:30px;">
+ <br><br>
 
-<input
-id="nameInput"
-type="text"
-placeholder="名前を入力"
-style="
-font-size:24px;
-padding:10px;
-border-radius:10px;
-border:2px solid #ccc;
-width:250px;
-text-align:center;
-">
+ <button class="shopBtn" onclick="registerPlayer()">登録</button>
 
-<br><br>
+ <div id="playerText" style="font-size:18px;font-weight:bold;margin:10px">
+ 未登録
+ </div>
 
-<button
-class="shopBtn"
-onclick="registerPlayer()"
->
-登録
-</button>
+ <div id="adminBadge">👑 管理者モード</div>
 
-</div>
+ <button class="startBtn" onclick="startGame()">
+ ゲームスタート
+ </button>
 
-<br>
-
-<div id="playerText"
-style="
-font-size:22px;
-font-weight:bold;
-">
-未登録
-</div>
-
-<br>
-
-<button class="startBtn" id="startBtn">
-ゲームスタート
-</button>
-
-<div style="position:absolute; right:10px; bottom:10px;">
-Ver.2.0
-</div>
-
+ <div id="firebaseStatus">Firebase接続中...</div>
 </div>
 
 <!-- ゲーム -->
-
 <div id="game" class="screen">
+ <h1>🍣寿司クリッカー</h1>
 
-<h1>🍣寿司クリッカー</h1>
+ <div class="stats">
+  <div class="statBox">
+   🍣寿司<br><span id="count">0</span>
+  </div>
+  <div class="statBox">
+   👆クリック<br><span id="power">1</span>
+  </div>
+  <div class="statBox">
+   ⚡秒間<br><span id="auto">0</span>
+  </div>
+ </div>
 
-<div class="stats">
-
-<div class="statBox">
-🍣寿司<br>
-<span id="count">1</span>
-</div>
-
-<div class="statBox">
-👆クリック<br>
-<span id="power">1</span>
-</div>
-
-<div class="statBox">
-⚡秒間<br>
-<span id="auto">0</span>
-</div>
-
-</div>
-
-<div id="sushiArea">
-
-<img
-id="sushi"
-src="https://irasutofree.com//media/2022/10/14/00007193.original.png"
->
-
-</div>
-
+ <div id="sushiArea">
+  <img id="sushi"
+  src="https://irasutofree.com//media/2022/10/14/00007193.original.png"
+  alt="寿司">
+ </div>
 </div>
 
 <!-- ショップ -->
-
 <div id="shop" class="screen">
+ <h2>🏪ショップ</h2>
+ <h3>🍣 <span id="shopSushiCount">0</span></h3>
 
-<h2>
-🏪寿司ショップ
-<br>
-<span style="font-size:24px;">
-🍣 <span id="shopSushiCount">0</span>
-</span>
-</h2>
+ <div>
+  <button class="shopBtn" onclick="buyChef(1)">
+   👨‍🍳職人(+1/s) <span id="chefPriceText">50</span>🍣
+  </button>
+  <button class="shopBtn" onclick="buyChef('MAX')">MAX</button>
+ </div>
 
-<!-- 寿司職人 -->
+ <br>
 
-<div class="shopItem">
-
-<button class="shopBtn" onclick="buyChef(1)">
-👨‍🍳寿司職人<br>
-自動寿司 +1<br>
-<span id="chefPriceText">50</span>🍣
-</button>
-
-<br>
-
-<button class="shopBtn" onclick="buyChef(1)">×1</button>
-
-<button class="shopBtn" onclick="buyChef(10)">×10</button>
-
-<button class="shopBtn" onclick="buyChef(100)">×100</button>
-
-<button class="shopBtn" onclick="buyChef('MAX')">MAX</button>
-
-</div>
-
-<!-- 包丁 -->
-
-<div class="shopItem">
-
-<button class="shopBtn" onclick="buyKnife(1)">
-🔪包丁強化<br>
-クリック +1<br>
-<span id="knifePriceText">100</span>🍣
-</button>
-
-<br>
-
-<button class="shopBtn" onclick="buyKnife(1)">×1</button>
-
-<button class="shopBtn" onclick="buyKnife(10)">×10</button>
-
-<button class="shopBtn" onclick="buyKnife(100)">×100</button>
-
-<button class="shopBtn" onclick="buyKnife('MAX')">MAX</button>
-
-</div>
-
+ <div>
+  <button class="shopBtn" onclick="buyKnife(1)">
+   🔪包丁強化(+1) <span id="knifePriceText">100</span>🍣
+  </button>
+  <button class="shopBtn" onclick="buyKnife('MAX')">MAX</button>
+ </div>
 </div>
 
 <!-- ランキング -->
-
 <div id="ranking" class="screen">
-
-<h2>🏆ランキング</h2>
-
-<div
-id="rankingList"
-style="
-font-size:24px;
-margin-top:20px;
-"
->
-
-ランキングなし
-
+ <h2>🏆世界ランキング</h2>
+ <div id="rankingList" style="font-size:20px;margin-top:10px">
+ 読み込み中...
+ </div>
 </div>
 
-</div>
-<!-- 下メニュー -->
-
+<!-- メニュー -->
 <div id="menu" style="display:none">
-
-<button onclick="show('game')">
-🍣寿司
-</button>
-
-<button onclick="show('shop')">
-🏪ショップ
-</button>
-
-<button onclick="show('ranking')">
-🏆ランキング
-</button>
-
+ <button onclick="show('game')">🍣寿司</button>
+ <button onclick="show('shop')">🏪ショップ</button>
+ <button onclick="show('ranking')">🏆ランキング</button>
 </div>
 
-<script>
+<!-- 管理者ログイン -->
+<div id="adminModal">
+ <div id="adminBox">
+  <h2>👑 管理者ログイン</h2>
+  <p>管理者パスワードを入力</p>
 
-var sushi = 0
-var power = 1
-var auto = 0
+  <input id="adminPassword"
+  type="password"
+  placeholder="パスワード">
 
-var chefPrice = 50
-var knifePrice = 100
+  <br>
 
-let playerName =
-localStorage.getItem("playerName")
+  <button class="modalBtn" onclick="loginAdmin()">
+   ログイン
+  </button>
 
-let rankings =
-JSON.parse(
-localStorage.getItem("rankings")
-) || []
+  <button class="modalBtn" onclick="closeAdminModal()">
+   キャンセル
+  </button>
 
-const ownerCode =
-"RAZE_OWNER"
+  <div id="adminError" style="color:red;margin-top:10px"></div>
+ </div>
+</div>
 
-const reservedNames = [
-"らぜ"
-]
+<script type="module">
 
-function registerPlayer(){
+// Firebase SDK
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 
-let name =
-document.getElementById(
-"nameInput"
-).value.trim()
+import {
+ getFirestore,
+ doc,
+ setDoc,
+ collection,
+ query,
+ orderBy,
+ limit,
+ getDocs
+}
+from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-if(!name){
-alert("名前を入力してください")
-return
+import {
+ getAuth,
+ signInAnonymously,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+// Firebase設定
+const firebaseConfig = {
+ apiKey:"AIzaSyCuJBdcWXF-lJqJ6lc1eXvxkW0s1v2GHYI",
+ authDomain:"sushi-clicker-7fa6d.firebaseapp.com",
+ projectId:"sushi-clicker-7fa6d",
+ storageBucket:"sushi-clicker-7fa6d.firebasestorage.app",
+ messagingSenderId:"510507805110",
+ appId:"1:510507805110:web:5b8125d1a69676312fb917",
+ measurementId:"G-3QFJNBJZMY"
+};
+
+const ADMIN_EMAIL = "dougatoukou30@gmail.com";
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+// ゲームデータ
+let sushi = 0;
+let power = 1;
+let auto = 0;
+let chefPrice = 50;
+let knifePrice = 100;
+
+let playerName = localStorage.getItem("playerName") || "";
+let isAdmin = false;
+let authReady = false;
+let rankingBusy = false;
+
+// 数字表示
+function formatNumber(n){
+ return n >= 1e12 ? (n/1e12).toFixed(1)+"T" :
+ n >= 1e9 ? (n/1e9).toFixed(1)+"B" :
+ n >= 1e6 ? (n/1e6).toFixed(1)+"M" :
+ n >= 1e3 ? (n/1e3).toFixed(1)+"K" :
+ Math.floor(n);
 }
 
-if(name === "らぜ"){
+// Firebase接続・ログイン状態監視
+onAuthStateChanged(auth, user=>{
+ authReady = true;
 
-let code =
-prompt("オーナーコードを入力")
+ if(user){
+  if(!user.isAnonymous && user.email === ADMIN_EMAIL){
+   isAdmin = true;
+   playerName = "らぜ";
+   localStorage.setItem("playerName",playerName);
 
-if(code !== ownerCode){
-alert("この名前は登録されています")
-return
-}
+   document.getElementById("playerText").innerText =
+    "👑 らぜ [管理者]";
 
-name = "👑らぜ[管理者]"
-}
+   document.getElementById("adminBadge").style.display = "block";
 
-playerName = name
+   // UIDは開発者ツールで確認可能
+   console.log("管理者UID:",user.uid);
+  }else{
+   isAdmin = false;
+  }
+ }
 
-localStorage.setItem(
-"playerName",
-playerName
-)
+ document.getElementById("firebaseStatus").innerText =
+  "Firebase接続準備完了";
+});
 
-document.getElementById(
-"playerText"
-).innerText =
-"👤 " + playerName
+// 名前登録
+window.registerPlayer = async function(){
 
-alert(playerName + " で登録しました！")
+ const name = document.getElementById("nameInput").value.trim();
 
-updateRanking()
-}
+ if(!name){
+  alert("名前を入力してください");
+  return;
+ }
 
-function updateRanking(){
+ if(!authReady){
+  alert("Firebaseの準備中です。少し待ってください");
+  return;
+ }
 
-if(!playerName){
-return
-}
+ // 管理者ログイン
+ if(name === "らぜ"){
+  document.getElementById("adminModal").style.display = "flex";
+  document.getElementById("adminPassword").value = "";
+  document.getElementById("adminError").innerText = "";
+  return;
+ }
 
-let found = false
+ try{
+  if(auth.currentUser && !auth.currentUser.isAnonymous){
+   await signOut(auth);
+  }
 
-for(let i=0;i<rankings.length;i++){
+  if(!auth.currentUser){
+   await signInAnonymously(auth);
+  }
 
-if(rankings[i].name === playerName){
+  isAdmin = false;
+  document.getElementById("adminBadge").style.display = "none";
 
-rankings[i].score = sushi
-found = true
-break
+  playerName = name;
+  localStorage.setItem("playerName",playerName);
 
-}
+  document.getElementById("playerText").innerText = "👤 " + playerName;
 
-}
+  alert("登録しました！");
+ }catch(e){
+  console.error(e);
+  alert("匿名ログインに失敗しました。Firebaseの匿名認証を確認してください");
+ }
+};
 
-if(!found){
+// 管理者ログイン
+window.loginAdmin = async function(){
 
-rankings.push({
-name: playerName,
-score: sushi
-})
+ const password = document.getElementById("adminPassword").value;
 
-}
+ if(!password){
+  document.getElementById("adminError").innerText =
+   "パスワードを入力してください";
+  return;
+ }
 
-rankings.sort(function(a,b){
-return b.score-a.score
-})
+ try{
+  const result = await signInWithEmailAndPassword(
+   auth,
+   ADMIN_EMAIL,
+   password
+  );
 
-localStorage.setItem(
-"rankings",
-JSON.stringify(rankings)
-)
+  if(result.user.email !== ADMIN_EMAIL || result.user.isAnonymous){
+   await signOut(auth);
+   throw new Error("管理者アカウントではありません");
+  }
 
-let html = ""
+  isAdmin = true;
+  playerName = "らぜ";
 
-for(let i=0;i<Math.min(10,rankings.length);i++){
+  localStorage.setItem("playerName",playerName);
 
-let medal = (i===0)?"🥇":(i===1)?"🥈":(i===2)?"🥉":(i+1)+"位"
+  document.getElementById("playerText").innerText =
+   "👑 らぜ [管理者]";
 
-html += medal+" "+rankings[i].name+" "+formatNumber(rankings[i].score)+"<br><br>"
+  document.getElementById("adminBadge").style.display = "block";
+  document.getElementById("adminModal").style.display = "none";
+  document.getElementById("adminPassword").value = "";
 
-}
+  console.log("管理者UID:",result.user.uid);
 
-document.getElementById("rankingList").innerHTML = html
+  alert("管理者ログイン成功！");
+ }catch(e){
+  console.error(e);
+  document.getElementById("adminError").innerText =
+   "ログイン失敗。パスワードを確認してください";
+ }
+};
 
-}
+// 管理者ログアウト
+window.adminLogout = async function(){
+ await signOut(auth);
+ isAdmin = false;
+ document.getElementById("adminBadge").style.display = "none";
+ alert("ログアウトしました");
+};
 
-// 数字省略
-
-function formatNumber(num){
-
-if(num >= 1e33) return (num / 1e33).toFixed(1) + " Dc"
-if(num >= 1e30) return (num / 1e30).toFixed(1) + " No"
-if(num >= 1e27) return (num / 1e27).toFixed(1) + " Oc"
-if(num >= 1e24) return (num / 1e24).toFixed(1) + " Sp"
-if(num >= 1e21) return (num / 1e21).toFixed(1) + " Sx"
-if(num >= 1e18) return (num / 1e18).toFixed(1) + " Qi"
-if(num >= 1e15) return (num / 1e15).toFixed(1) + " Qa"
-if(num >= 1e12) return (num / 1e12).toFixed(1) + " T"
-if(num >= 1e9) return (num / 1e9).toFixed(1) + " B"
-if(num >= 1e6) return (num / 1e6).toFixed(1) + " M"
-if(num >= 1e3) return (num / 1e3).toFixed(1) + " K"
-
-return Math.floor(num)
-
-}
-
-
-// セーブ
-
-function saveGame(){
-
-var data = {
-
-sushi:sushi,
-power:power,
-auto:auto,
-chefPrice:chefPrice,
-knifePrice:knifePrice
-
-}
-
-localStorage.setItem("sushiSave", JSON.stringify(data))
-
-showSaveText()
-
-}
-
-
-// ロード
-
-function loadGame(){
-if(playerName){
-
-document.getElementById(
-"playerText"
-).innerText =
-"👤 " + playerName
-
-}
-var data = localStorage.getItem("sushiSave")
-
-if(data){
-
-var save = JSON.parse(data)
-
-sushi = save.sushi || 0
-power = save.power || 1
-auto = save.auto || 0
-
-chefPrice = save.chefPrice || 50
-knifePrice = save.knifePrice || 100
-
-}
-
-}
-
-
-// セーブ表示
-
-function showSaveText(){
-
-var text = document.getElementById("saveText")
-
-text.style.display = "block"
-
-setTimeout(function(){
-
-text.style.display = "none"
-
-},1000)
-
-}
-
+// ログイン画面を閉じる
+window.closeAdminModal = function(){
+ document.getElementById("adminModal").style.display = "none";
+};
 
 // ゲーム開始
+window.startGame = function(){
+ if(!playerName){
+  alert("先に名前を登録してください");
+  return;
+ }
 
-function startGame(){
+ if(!auth.currentUser){
+  alert("先にログインしてください");
+  return;
+ }
 
-if(!playerName){
+ show("game");
+ document.getElementById("menu").style.display = "flex";
+};
 
-alert(
-"先に名前を登録してください"
-)
+// 画面切り替え
+window.show = function(screen){
+ document.querySelectorAll(".screen").forEach(e=>{
+  e.classList.remove("active");
+ });
 
-return
+ document.getElementById(screen).classList.add("active");
+ update();
 
-}
+ if(screen === "ranking") updateRanking();
+};
 
-show("game")
-
-document.getElementById(
-"menu"
-).style.display="flex"
-
-}
-
-
-// 画面切替
-
-function show(screen){
-
-var screens =
-document.getElementsByClassName("screen")
-
-for(var i=0;i<screens.length;i++){
-
-screens[i].classList.remove("active")
-
-}
-
-document.getElementById(screen)
-.classList.add("active")
-
-update()
-
-if(screen==="ranking"){
-
-updateRanking()
-
-}
-
-}
-
-
-// 更新
-
+// 画面更新
 function update(){
-
-document.getElementById("count").innerText =
-formatNumber(sushi)
-
-document.getElementById("power").innerText =
-formatNumber(power)
-
-document.getElementById("auto").innerText =
-formatNumber(auto)
-
-document.getElementById("chefPriceText").innerText =
-formatNumber(Math.floor(chefPrice))
-
-document.getElementById("knifePriceText").innerText =
-formatNumber(Math.floor(knifePrice))
-
-document.getElementById(
-"shopSushiCount"
-).innerText =
-formatNumber(sushi)
-
-updateRanking()
-
+ document.getElementById("count").innerText = formatNumber(sushi);
+ document.getElementById("power").innerText = formatNumber(power);
+ document.getElementById("auto").innerText = formatNumber(auto);
+ document.getElementById("chefPriceText").innerText = formatNumber(chefPrice);
+ document.getElementById("knifePriceText").innerText = formatNumber(knifePrice);
+ document.getElementById("shopSushiCount").innerText = formatNumber(sushi);
 }
-
 
 // 寿司クリック
-
 function clickSushi(){
+ sushi += power;
+ update();
 
-sushi += power
+ const img = document.getElementById("sushi");
+ img.style.transform = "scale(.95)";
 
-update()
-
-// 揺れる演出
-
-var sushiImg = document.getElementById("sushi")
-
-sushiImg.style.transform = "scale(0.95) rotate(3deg)"
-
-setTimeout(function(){
-
-sushiImg.style.transform = "scale(1) rotate(0deg)"
-
-},100)
-
+ setTimeout(()=>{
+  img.style.transform = "scale(1)";
+ },100);
 }
 
+// 職人購入
+window.buyChef = function(amount){
 
-// 寿司職人
+ if(amount === "MAX"){
+  while(sushi >= chefPrice){
+   sushi -= chefPrice;
+   auto++;
+   chefPrice = Math.floor(chefPrice * 1.15);
+  }
+ }else if(sushi >= chefPrice){
+  sushi -= chefPrice;
+  auto++;
+  chefPrice = Math.floor(chefPrice * 1.15);
+ }else{
+  alert("寿司が足りません");
+ }
 
-function buyChef(amount){
+ update();
+};
 
-if(amount=="MAX"){
+// 包丁購入
+window.buyKnife = function(amount){
 
-while(sushi >= chefPrice){
+ if(amount === "MAX"){
+  while(sushi >= knifePrice){
+   sushi -= knifePrice;
+   power++;
+   knifePrice = Math.floor(knifePrice * 1.15);
+  }
+ }else if(sushi >= knifePrice){
+  sushi -= knifePrice;
+  power++;
+  knifePrice = Math.floor(knifePrice * 1.15);
+ }else{
+  alert("寿司が足りません");
+ }
 
-sushi -= chefPrice
+ update();
+};
 
-auto += 1
+// セーブ
+function saveGame(){
+ localStorage.setItem("sushiSave",JSON.stringify({
+  sushi,power,auto,chefPrice,knifePrice
+ }));
 
-chefPrice = Math.floor(chefPrice * 1.15)
-
+ const t = document.getElementById("saveText");
+ t.style.display = "block";
+ setTimeout(()=>t.style.display = "none",1000);
 }
-
-update()
-
-return
-
-}
-
-for(var i=0;i<amount;i++){
-
-if(sushi < chefPrice){
-
-alert("寿司が足りないよ")
-break
-
-}
-
-sushi -= chefPrice
-
-auto += 1
-
-chefPrice = Math.floor(chefPrice * 1.15)
-
-}
-
-update()
-
-}
-
-
-// 包丁
-
-function buyKnife(amount){
-
-if(amount=="MAX"){
-
-while(sushi >= knifePrice){
-
-sushi -= knifePrice
-
-power += 1
-
-knifePrice = Math.floor(knifePrice * 1.15)
-
-}
-
-update()
-
-return
-
-}
-
-for(var i=0;i<amount;i++){
-
-if(sushi < knifePrice){
-
-alert("寿司が足りないよ")
-break
-
-}
-
-sushi -= knifePrice
-
-power += 1
-
-knifePrice = Math.floor(knifePrice * 1.15)
-
-}
-
-update()
-
-}
-
-
-// 自動寿司
-
-setInterval(function(){
-
-sushi += auto
-
-update()
-
-},1000)
-
-
-// 自動セーブ
-
-setInterval(function(){
-
-saveGame()
-
-},5000)
-
-
-// WiiU対応
-
-var sushiArea = document.getElementById("sushiArea")
-
-sushiArea.addEventListener("click", clickSushi)
-sushiArea.addEventListener("touchstart", clickSushi)
-sushiArea.addEventListener("pointerdown", clickSushi)
-
-
-// Spaceキー対応
-
-document.addEventListener("keydown", function(event){
-
-if(event.code === "Space"){
-
-event.preventDefault()
-
-clickSushi()
-
-}
-
-})
-
-
-// スタートボタン
-
-var startButton = document.getElementById("startBtn")
-
-startButton.addEventListener("click", startGame)
-startButton.addEventListener("touchstart", startGame)
-startButton.addEventListener("pointerdown", startGame)
-
 
 // ロード
+function loadGame(){
 
-loadGame()
+ const d = JSON.parse(localStorage.getItem("sushiSave") || "{}");
 
-update()
+ sushi = d.sushi ?? 0;
+ power = d.power ?? 1;
+ auto = d.auto ?? 0;
+ chefPrice = d.chefPrice ?? 50;
+ knifePrice = d.knifePrice ?? 100;
+
+ if(playerName){
+  document.getElementById("playerText").innerText = "👤 " + playerName;
+ }
+}
+
+// Firestoreランキング
+async function updateRanking(){
+
+ const list = document.getElementById("rankingList");
+
+ if(rankingBusy) return;
+ rankingBusy = true;
+
+ try{
+
+  const user = auth.currentUser;
+
+  if(user && playerName){
+
+   await setDoc(doc(db,"rankings",user.uid),{
+    name:playerName,
+    score:sushi,
+    updatedAt:Date.now()
+   },{merge:true});
+
+  }
+
+  const q = query(
+   collection(db,"rankings"),
+   orderBy("score","desc"),
+   limit(10)
+  );
+
+  const snapshot = await getDocs(q);
+
+  list.innerHTML = "";
+
+  if(snapshot.empty){
+   list.innerText = "ランキングデータなし";
+   return;
+  }
+
+  let i = 0;
+
+  snapshot.forEach(d=>{
+   const data = d.data();
+
+   const medal =
+    i===0 ? "🥇" :
+    i===1 ? "🥈" :
+    i===2 ? "🥉" :
+    (i+1)+"位";
+
+   const row = document.createElement("div");
+   row.style.margin = "12px";
+   row.textContent =
+    medal+" "+(data.name || "名無し")+" "+formatNumber(Number(data.score)||0);
+
+   list.appendChild(row);
+   i++;
+  });
+
+ }catch(e){
+  console.error(e);
+  list.innerText =
+   "ランキング取得失敗。Firestoreのルールを確認してください";
+ }finally{
+  rankingBusy = false;
+ }
+}
+
+// イベント
+document.getElementById("sushi").addEventListener("click",clickSushi);
+
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space" &&
+ !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
+  e.preventDefault();
+  clickSushi();
+ }
+});
+
+// 自動生産
+setInterval(()=>{
+ sushi += auto;
+ update();
+},1000);
+
+// セーブ
+setInterval(saveGame,15000);
+
+// 起動
+loadGame();
+update();
 
 </script>
 </body>
