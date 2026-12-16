@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -14,8 +13,7 @@ h1{font-size:clamp(36px,10vw,52px);margin:20px 0}
 #title h1{margin-top:12vh;line-height:1.15}
 button{cursor:pointer}
 .startBtn{font-size:28px;padding:18px 38px;border:0;border-radius:12px;background:#ffcc80}
-.shopBtn,.actionBtn{font-size:18px;padding:12px 16px;margin:5px;border:0;border-radius:10px;background:#ffcc80;color:#34251f}
-.actionBtn{background:#ffd9b0}
+.shopBtn{font-size:18px;padding:12px 16px;margin:5px;border:0;border-radius:10px;background:#ffcc80;color:#34251f}
 input,textarea{font-size:18px;padding:10px;border:2px solid #ddd;border-radius:9px;width:min(90%,340px);margin:5px}
 textarea{min-height:90px;resize:vertical}
 .stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 20px}
@@ -26,12 +24,10 @@ textarea{min-height:90px;resize:vertical}
 #menu button{flex:1;font-size:clamp(14px,4vw,21px);padding:15px 2px;border:0;background:white}
 .shopItem,.panel{background:#fff;border-radius:14px;padding:14px;margin:14px auto;max-width:600px;box-shadow:0 3px 9px #0001}
 #saveText{position:fixed;top:10px;right:10px;background:#333;color:white;padding:8px 12px;border-radius:10px;display:none;z-index:40}
-.row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
 .small{font-size:14px;color:#766b65}
 .verified{width:20px;height:20px;vertical-align:middle;object-fit:contain}
 .nameLine{display:inline-flex;align-items:center;gap:5px}
 .notice{background:#fff7df;border-left:5px solid #ffb300;text-align:left;padding:12px;border-radius:8px;margin:10px 0}
-.notice time{font-size:12px;color:#777}
 #toast{position:fixed;left:5%;right:5%;top:12%;z-index:60;background:#292018;color:white;border-radius:16px;padding:18px;display:none;box-shadow:0 5px 20px #0005}
 #toast h3{margin:0 0 8px;color:#ffd45c}
 hr{border:0;border-top:1px solid #eee;margin:15px 0}
@@ -57,7 +53,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <input id="nameInput" maxlength="16" placeholder="プレイヤー名">
 <div><button class="shopBtn" onclick="registerPlayer()">名前を登録</button></div>
 <div id="playerText">未登録</div>
-<p class="small">ゲーム開始後も「設定」から何度でも名前を変更できます。</p>
+<p class="small">ゲーム開始後も「設定」から名前を変更できます。</p>
 </div>
 <button class="startBtn" id="startBtn">ゲームスタート</button>
 <p class="small">Ver.2.3</p>
@@ -109,12 +105,10 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <section id="ranking" class="screen">
 <h2>🏆オンラインランキング</h2>
 <div id="rankingList" class="panel">読み込み中...</div>
-
 <div id="adminPlayerPanel" class="panel" style="display:none">
 <h3>👑 管理者プレイヤー管理</h3>
 <p class="small">ランキングからプレイヤーを選択してください。</p>
 <div id="adminPlayerDetail">プレイヤー未選択</div>
-
 <div id="adminEditArea" style="display:none">
 <hr>
 <h3>✏️ ステータス編集</h3>
@@ -127,14 +121,11 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <hr>
 <h3>👤 名前編集</h3>
 <input id="editName" maxlength="16" placeholder="新しい名前">
-<div>
-<button class="shopBtn" onclick="adminSavePlayer()">変更を保存</button>
-</div>
+<div><button class="shopBtn" onclick="adminSavePlayer()">変更を保存</button></div>
 <button class="shopBtn danger" onclick="adminDeletePlayer()">このプレイヤーを削除</button>
 <p class="small">自分自身のプロフィールは削除できません。</p>
 </div>
 </div>
-
 <p class="small">ランキングはFirebaseから取得します。</p>
 </section>
 
@@ -143,7 +134,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <div id="announcementList" class="panel">お知らせを読み込み中...</div>
 <div id="adminAnnouncementPanel" class="panel" style="display:none">
 <h3>⚡ 全プレイヤーへお知らせ</h3>
-<input id="announcementTitle" maxlength="40" placeholder="タイトル（例：ADMIN ABUSE）">
+<input id="announcementTitle" maxlength="40" placeholder="タイトル">
 <textarea id="announcementBody" maxlength="180" placeholder="お知らせ内容（180文字以内）"></textarea>
 <button class="shopBtn" onclick="sendAnnouncement()">全員に送信</button>
 </div>
@@ -156,11 +147,10 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <p>現在の名前：<b id="currentName">未登録</b></p>
 <input id="newNameInput" maxlength="16" placeholder="新しい名前">
 <div><button class="shopBtn" onclick="changeName()">名前を変更する</button></div>
-<p class="small">何回でも無料です。ほかの人が使っている名前には変更できません。</p>
+<p class="small">ほかの人が使っている名前には変更できません。</p>
 </div>
 <div class="panel" id="adminPanel" style="display:none">
 <h3>👑 管理者メニュー</h3>
-<p>自分のスコアのみ変更できます。</p>
 <input id="adminScoreInput" type="number" min="0" step="1" placeholder="新しい寿司数">
 <button class="shopBtn" onclick="adminSetOwnScore()">自分のスコアを変更</button>
 <hr>
@@ -169,7 +159,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <div class="panel">
 <button class="shopBtn" onclick="saveGame()">💾 セーブ</button>
 <button class="shopBtn danger" onclick="resetLocalSave()">ローカルセーブをリセット</button>
-<p class="small">リセットすると、この端末に保存されたゲーム進行が消えます。</p>
+<p class="small">リセットすると、この端末のゲーム進行が消えます。</p>
 </div>
 </section>
 
@@ -181,73 +171,29 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <button onclick="show('settings')">⚙️設定</button>
 </nav>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import {
- getAuth,signInAnonymously,signInWithEmailAndPassword,
- signOut,onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import {
- getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,
- collection,query,orderBy,limit,onSnapshot,getDocs,
- where,addDoc,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-const firebaseConfig={
- apiKey:"AIzaSyCuJBdcWXF-lJqJ6lc1eXvxkW0s1v2GHYI",
- authDomain:"sushi-clicker-7fa6d.firebaseapp.com",
- projectId:"sushi-clicker-7fa6d",
- storageBucket:"sushi-clicker-7fa6d.firebasestorage.app",
- messagingSenderId:"510507805110",
- appId:"1:510507805110:web:5b8125d1a69676312fb917",
- measurementId:"G-3QFJNBJZMY"
-};
-
-const ADMIN_UID="hHrjBtML0NT8F0GSIG3YipkHFQ42";
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-
-let uid=null;
-let isAdmin=false;
+<script>
+const $=id=>document.getElementById(id);
 let playerName=localStorage.getItem("playerName")||"";
 let sushi=0,power=1,auto=0;
 let chefPrice=50,knifePrice=100;
-let rankingsUnsub=null,announcementsUnsub=null;
-let announcementCache=[];
-let selectedPlayerId=null;
-
-const $=id=>document.getElementById(id);
-const badgeUrl="https://images.seeklogo.com/logo-png/46/1/twitter-verified-badge-gold-logo-png_seeklogo-463184.png";
 
 function formatNumber(num){
- if(!Number.isFinite(Number(num)))return "0";
  num=Number(num);
+ if(!Number.isFinite(num))return "0";
  const units=[[1e33,"Dc"],[1e30,"No"],[1e27,"Oc"],[1e24,"Sp"],[1e21,"Sx"],[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]];
  for(const [n,s] of units)if(Math.abs(num)>=n)return (num/n).toFixed(1)+" "+s;
  return Math.floor(num).toString();
 }
 
-function safeNameHTML(name,admin=false){
- const span=document.createElement("span");
- span.textContent=name||"名無し";
- if(!admin)return span.outerHTML;
- const img=document.createElement("img");
- img.src=badgeUrl;img.alt="認証済み";img.className="verified";
- const wrap=document.createElement("span");
- wrap.className="nameLine";wrap.append(span,img);
- return wrap.outerHTML;
-}
-
-function showSaveText(){
- $("saveText").style.display="block";
- setTimeout(()=>$("saveText").style.display="none",1000);
-}
-
-function saveGame(){
- localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice}));
- showSaveText();
- syncMyRanking().catch(e=>console.warn("ランキング保存:",e));
+function update(){
+ $("count").textContent=formatNumber(sushi);
+ $("power").textContent=formatNumber(power);
+ $("auto").textContent=formatNumber(auto);
+ $("shopSushiCount").textContent=formatNumber(sushi);
+ $("chefPriceText").textContent=formatNumber(chefPrice);
+ $("knifePriceText").textContent=formatNumber(knifePrice);
+ $("currentName").textContent=playerName||"未登録";
+ $("playerText").textContent=playerName?"👤 "+playerName:"未登録";
 }
 
 function loadGame(){
@@ -263,34 +209,78 @@ function loadGame(){
  }catch(e){console.warn(e);}
 }
 
-function update(){
- $("count").textContent=formatNumber(sushi);
- $("power").textContent=formatNumber(power);
- $("auto").textContent=formatNumber(auto);
- $("shopSushiCount").textContent=formatNumber(sushi);
- $("chefPriceText").textContent=formatNumber(chefPrice);
- $("knifePriceText").textContent=formatNumber(knifePrice);
- $("currentName").textContent=playerName||"未登録";
- updateLocalTitle();
+function saveGame(){
+ localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice}));
+ $("saveText").style.display="block";
+ setTimeout(()=>$("saveText").style.display="none",1000);
+ if(window.syncMyRanking)window.syncMyRanking().catch(console.warn);
 }
 
-function updateLocalTitle(){
- $("playerText").textContent=playerName?"👤 "+playerName:"未登録";
-}
-
-window.show=function(id){
+function show(id){
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  $(id).classList.add("active");
  update();
- if(id==="ranking")loadRanking();
- if(id==="announcements")renderAnnouncements();
-};
+ if(id==="ranking"&&window.loadRanking)window.loadRanking();
+ if(id==="announcements"&&window.renderAnnouncements)window.renderAnnouncements();
+}
 
 function startGame(){
- if(!playerName){alert("先に名前を登録してください");return;}
+ if(!playerName){
+  alert("先に名前を登録してください");
+  return;
+ }
  $("menu").style.display="flex";
  show("game");
 }
+$("startBtn").addEventListener("click",startGame);
+
+function validName(n){
+ return !!n&&n.length<=16&&!/[<>]/.test(n);
+}
+
+async function registerPlayer(){
+ const n=$("nameInput").value.trim();
+ if(!validName(n)){
+  alert("1〜16文字で名前を入力してください");
+  return;
+ }
+ playerName=n;
+ localStorage.setItem("playerName",n);
+ update();
+ if(window.syncMyRanking){
+  try{await window.syncMyRanking();}
+  catch(e){alert("名前は端末に保存しましたが、オンライン登録に失敗しました: "+e.message);return;}
+ }
+ alert(n+" で登録しました！");
+}
+window.registerPlayer=registerPlayer;
+
+async function changeName(){
+ const n=$("newNameInput").value.trim();
+ if(!validName(n)){
+  alert("1〜16文字で名前を入力してください");
+  return;
+ }
+ if(n===playerName){
+  alert("今と同じ名前です");
+  return;
+ }
+ const oldName=playerName;
+ playerName=n;
+ localStorage.setItem("playerName",n);
+ update();
+ try{
+  if(window.syncMyRanking)await window.syncMyRanking();
+  $("newNameInput").value="";
+  alert("名前を変更しました！");
+ }catch(e){
+  playerName=oldName;
+  localStorage.setItem("playerName",oldName);
+  update();
+  alert("名前変更に失敗しました: "+e.message);
+ }
+}
+window.changeName=changeName;
 
 function clickSushi(){
  sushi+=power;
@@ -299,66 +289,97 @@ function clickSushi(){
  img.style.transform="scale(.94) rotate(3deg)";
  setTimeout(()=>img.style.transform="scale(1) rotate(0)",100);
 }
-
 $("sushiArea").addEventListener("pointerdown",e=>{
- e.preventDefault();clickSushi();
+ e.preventDefault();
+ clickSushi();
 });
-
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"&&$("game").classList.contains("active")){
-  e.preventDefault();clickSushi();
+  e.preventDefault();
+  clickSushi();
  }
 });
 
-$("startBtn").addEventListener("click",startGame);
-
-function validName(n){
- return !!n&&n.length<=16&&!/[<>]/.test(n);
-}
-
-async function nameIsTaken(name,excludeUid=uid){
- const q=query(collection(db,"rankings"),where("nameLower","==",name.toLowerCase()),limit(20));
- const snap=await getDocs(q);
- return snap.docs.some(d=>d.id!==excludeUid);
-}
-
-async function registerPlayer(){
- const n=$("nameInput").value.trim();
- if(!validName(n)){alert("1〜16文字で名前を入力してください");return;}
- if(!uid){alert("Firebase接続中です。少し待ってから試してください");return;}
- try{
-  if(await nameIsTaken(n)){alert("その名前は登録されています");return;}
-  playerName=n;
-  localStorage.setItem("playerName",n);
-  await syncMyRanking();
-  update();
-  alert(n+" で登録しました！");
- }catch(e){
-  console.error(e);
-  alert("登録できませんでした。Firebaseの接続・ルールを確認してください。");
+function buyChef(amount){
+ let bought=0;
+ const max=amount==="MAX"?Infinity:Number(amount);
+ while(bought<max&&sushi>=chefPrice){
+  sushi-=chefPrice;
+  auto++;
+  chefPrice=Math.floor(chefPrice*1.15);
+  bought++;
  }
+ if(!bought)alert("寿司が足りないよ");
+ update();saveGame();
 }
-window.registerPlayer=registerPlayer;
+window.buyChef=buyChef;
 
-async function changeName(){
- const n=$("newNameInput").value.trim();
- if(!validName(n)){alert("1〜16文字で名前を入力してください");return;}
- if(!uid){alert("ログイン中です。少し待ってください");return;}
- if(n===playerName){alert("今と同じ名前です");return;}
- try{
-  if(await nameIsTaken(n)){alert("その名前は登録されています");return;}
-  playerName=n;
-  localStorage.setItem("playerName",n);
-  await syncMyRanking();
-  $("newNameInput").value="";
-  update();
-  alert("名前を変更しました！");
- }catch(e){
-  console.error(e);
-  alert("名前変更に失敗しました。Firestoreルールを確認してください。");
+function buyKnife(amount){
+ let bought=0;
+ const max=amount==="MAX"?Infinity:Number(amount);
+ while(bought<max&&sushi>=knifePrice){
+  sushi-=knifePrice;
+  power++;
+  knifePrice=Math.floor(knifePrice*1.15);
+  bought++;
  }
+ if(!bought)alert("寿司が足りないよ");
+ update();saveGame();
 }
-window.changeName=changeName;
+window.buyKnife=buyKnife;
+
+window.resetLocalSave=function(){
+ if(!confirm("この端末のゲーム進行をリセットしますか？"))return;
+ localStorage.removeItem("sushiSave");
+ sushi=0;power=1;auto=0;chefPrice=50;knifePrice=100;
+ update();saveGame();
+};
+
+setInterval(()=>{
+ sushi+=auto;
+ update();
+},1000);
+setInterval(saveGame,15000);
+window.addEventListener("beforeunload",()=>{
+ localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice}));
+});
+
+loadGame();
+update();
+</script>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import {
+ getAuth,signInAnonymously,signInWithEmailAndPassword,
+ signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import {
+ getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,
+ collection,query,orderBy,limit,onSnapshot,getDocs,
+ where,addDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCuJBdcWXF-lJq6Jlc1eXvxkW0s1v2GHYI",
+ authDomain:"sushi-clicker-7fa6d.firebaseapp.com",
+ projectId:"sushi-clicker-7fa6d",
+ storageBucket:"sushi-clicker-7fa6d.firebasestorage.app",
+ messagingSenderId:"510507805110",
+ appId:"1:510507805110:web:5b8125d1a69676312fb917",
+ measurementId:"G-3QFJNBJZMY"
+};
+const ADMIN_UID="hHrjBtML0NT8F0GSIG3YipkHFQ42";
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let uid=null,isAdmin=false;
+let rankingsUnsub=null,announcementsUnsub=null;
+let announcementCache=[],selectedPlayerId=null;
+
+const badgeUrl="https://images.seeklogo.com/logo-png/46/1/twitter-verified-badge-gold-logo-png_seeklogo-463184.png";
 
 async function syncMyRanking(){
  if(!uid||!playerName)return;
@@ -369,6 +390,24 @@ async function syncMyRanking(){
   power,auto,
   updatedAt:serverTimestamp()
  },{merge:true});
+}
+window.syncMyRanking=syncMyRanking;
+
+async function nameIsTaken(name,excludeUid=uid){
+ const q=query(collection(db,"rankings"),where("nameLower","==",name.toLowerCase()),limit(20));
+ const snap=await getDocs(q);
+ return snap.docs.some(d=>d.id!==excludeUid);
+}
+
+function safeNameHTML(name,admin=false){
+ const span=document.createElement("span");
+ span.textContent=name||"名無し";
+ if(!admin)return span.outerHTML;
+ const img=document.createElement("img");
+ img.src=badgeUrl;img.alt="認証済み";img.className="verified";
+ const wrap=document.createElement("span");
+ wrap.className="nameLine";wrap.append(span,img);
+ return wrap.outerHTML;
 }
 
 function loadRanking(){
@@ -387,27 +426,25 @@ function loadRanking(){
    row.className="rankRow"+(isAdmin?" adminSelectable":"");
    const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1)+"位";
    row.innerHTML=medal+" "+safeNameHTML(v.name,d.id===ADMIN_UID)+"　"+formatNumber(v.score||0)+"🍣";
-   if(isAdmin){
-    row.title="クリックしてプロフィールを表示";
-    row.addEventListener("click",()=>selectAdminPlayer(d.id,v));
-   }
+   if(isAdmin)row.addEventListener("click",()=>selectAdminPlayer(d.id));
    $("rankingList").appendChild(row);
   });
  },e=>{
-  $("rankingList").textContent="ランキングを取得できません: "+e.message;
+  $("rankingList").textContent="ランキング取得エラー: "+e.message;
  });
 }
+window.loadRanking=loadRanking;
 
-async function selectAdminPlayer(targetId,data){
- if(!isAdmin){alert("管理者のみ利用できます");return;}
+async function selectAdminPlayer(targetId){
+ if(!isAdmin)return;
  selectedPlayerId=targetId;
  $("adminPlayerPanel").style.display="block";
  $("adminEditArea").style.display="block";
- $("adminPlayerDetail").textContent="プロフィールを読み込み中...";
+ $("adminPlayerDetail").textContent="読み込み中...";
  try{
   const snap=await getDoc(doc(db,"rankings",targetId));
   if(!snap.exists()){
-   $("adminPlayerDetail").textContent="このプレイヤーは存在しません。";
+   $("adminPlayerDetail").textContent="プレイヤーが見つかりません";
    $("adminEditArea").style.display="none";
    selectedPlayerId=null;
    return;
@@ -436,57 +473,42 @@ async function selectAdminPlayer(targetId,data){
   $("editScore").value=Number(v.score)||0;
   $("editPower").value=Number(v.power)||1;
   $("editAuto").value=Number(v.auto)||0;
-
-  if(targetId===uid){
-   $("adminPlayerDetail").appendChild(document.createElement("hr"));
-   const note=document.createElement("p");
-   note.textContent="これは自分自身のプロフィールです。削除はできません。";
-   note.className="small";
-   $("adminPlayerDetail").appendChild(note);
-  }
  }catch(e){
-  console.error(e);
   $("adminPlayerDetail").textContent="プロフィール取得エラー: "+e.message;
  }
 }
 window.selectAdminPlayer=selectAdminPlayer;
 
 async function adminSavePlayer(){
- if(!isAdmin){alert("管理者のみ利用できます");return;}
- if(!selectedPlayerId){alert("プレイヤーを選択してください");return;}
-
+ if(!isAdmin||!selectedPlayerId){
+  alert("管理者としてログインし、プレイヤーを選択してください");
+  return;
+ }
  const name=$("editName").value.trim();
  const score=Number($("editScore").value);
  const newPower=Number($("editPower").value);
  const newAuto=Number($("editAuto").value);
-
- if(!validName(name)){alert("名前は1〜16文字で入力してください");return;}
- if(!Number.isFinite(score)||score<0||
-    !Number.isFinite(newPower)||newPower<0||
-    !Number.isFinite(newAuto)||newAuto<0){
+ if(!name||name.length>16||/[<>]/.test(name)){
+  alert("名前は1〜16文字で入力してください");
+  return;
+ }
+ if(![score,newPower,newAuto].every(v=>Number.isFinite(v)&&v>=0)){
   alert("ステータスはすべて0以上の数値にしてください");
   return;
  }
-
  try{
-  const targetRef=doc(db,"rankings",selectedPlayerId);
-  const targetSnap=await getDoc(targetRef);
-  if(!targetSnap.exists()){alert("対象プレイヤーが見つかりません");return;}
-
   if(await nameIsTaken(name,selectedPlayerId)){
    alert("その名前は登録されています");
    return;
   }
-
-  await updateDoc(targetRef,{
-   name,
-   nameLower:name.toLowerCase(),
+  const ref=doc(db,"rankings",selectedPlayerId);
+  await updateDoc(ref,{
+   name,nameLower:name.toLowerCase(),
    score:Math.floor(score),
    power:Math.floor(newPower),
    auto:Math.floor(newAuto),
    updatedAt:serverTimestamp()
   });
-
   if(selectedPlayerId===uid){
    playerName=name;
    localStorage.setItem("playerName",name);
@@ -494,43 +516,39 @@ async function adminSavePlayer(){
    power=Math.floor(newPower);
    auto=Math.floor(newAuto);
    saveGame();
-   update();
   }
-
   alert("プレイヤー情報を更新しました！");
-  const updated=await getDoc(targetRef);
-  if(updated.exists())await selectAdminPlayer(selectedPlayerId,updated.data());
+  await selectAdminPlayer(selectedPlayerId);
  }catch(e){
-  console.error(e);
   alert("更新に失敗しました: "+e.message);
  }
 }
 window.adminSavePlayer=adminSavePlayer;
 
 async function adminDeletePlayer(){
- if(!isAdmin){alert("管理者のみ利用できます");return;}
- if(!selectedPlayerId){alert("プレイヤーを選択してください");return;}
-
+ if(!isAdmin||!selectedPlayerId){
+  alert("プレイヤーを選択してください");
+  return;
+ }
  if(selectedPlayerId===uid){
   alert("自分自身は削除できません！");
   return;
  }
-
- const targetRef=doc(db,"rankings",selectedPlayerId);
  try{
-  const snap=await getDoc(targetRef);
-  if(!snap.exists()){alert("このプレイヤーは既に存在しません");return;}
-  const targetName=snap.data().name||"名無し";
-
-  if(!confirm("本当に「"+targetName+"」をランキングから削除しますか？\nこの操作は取り消せません。"))return;
-
-  await deleteDoc(targetRef);
+  const ref=doc(db,"rankings",selectedPlayerId);
+  const snap=await getDoc(ref);
+  if(!snap.exists()){
+   alert("対象プレイヤーは既に存在しません");
+   return;
+  }
+  const name=snap.data().name||"名無し";
+  if(!confirm("本当に「"+name+"」をランキングから削除しますか？\nこの操作は取り消せません。"))return;
+  await deleteDoc(ref);
   selectedPlayerId=null;
   $("adminPlayerDetail").textContent="プレイヤーを削除しました。";
   $("adminEditArea").style.display="none";
-  alert("プレイヤーをランキングから削除しました。");
+  alert("削除しました");
  }catch(e){
-  console.error(e);
   alert("削除に失敗しました: "+e.message);
  }
 }
@@ -545,14 +563,14 @@ function listenAnnouncements(){
   const oldIds=new Set(announcementCache.map(a=>a.id));
   fresh.forEach(a=>{
    if(!oldIds.has(a.id)&&announcementCache.length&&a.senderUid===ADMIN_UID){
-    $("toastMessage").textContent=(a.title||"お知らせ")+"： "+(a.message||"");
+    $("toastMessage").textContent=(a.title||"お知らせ")+"："+(a.message||"");
     $("toast").style.display="block";
    }
   });
   announcementCache=fresh;
   renderAnnouncements();
  },e=>{
-  $("announcementList").textContent="お知らせを取得できません: "+e.message;
+  $("announcementList").textContent="お知らせ取得エラー: "+e.message;
  });
 }
 
@@ -577,7 +595,7 @@ function renderAnnouncements(){
   box.appendChild(item);
  });
 }
-
+window.renderAnnouncements=renderAnnouncements;
 window.hideToast=()=>{$("toast").style.display="none";};
 
 async function sendAnnouncement(){
@@ -592,7 +610,99 @@ async function sendAnnouncement(){
   });
   $("announcementTitle").value="";
   $("announcementBody").value="";
-  alert("全プレイヤーにお知らせを送信しました");
+  alert("送信しました");
+ }catch(e){
+  alert("送信に失敗しました: "+e.message);
+ }
+}
+window.sendAnnouncement=sendAnnouncement;
+
+async function adminSetOwnScore(){
+ if(!isAdmin){alert("管理者のみ利用できます");return;}
+ const value=Number($("adminScoreInput").value);
+ if(!Number.isFinite(value)||value<0){
+  alert("0以上の数値を入力してください");
+  return;
+ }
+ sushi=Math.floor(value);
+ update();
+ saveGame();
+ try{
+  await syncMyRanking();
+  alert("スコアを更新しました");
+ }catch(e){
+  alert("更新に失敗しました: "+e.message);
+ }
+}
+window.adminSetOwnScore=adminSetOwnScore;
+
+async function adminLogin(){
+ const email=$("adminEmail").value.trim();
+ const password=$("adminPassword").value;
+ if(!email||!password){
+  alert("メールアドレスとパスワードを入力してください");
+  return;
+ }
+ try{
+  const result=await signInWithEmailAndPassword(auth,email,password);
+  if(result.user.uid!==ADMIN_UID){
+   await signOut(auth);
+   await signInAnonymously(auth);
+   alert("このアカウントには管理者権限がありません");
+   return;
+  }
+  alert("管理者ログイン成功！");
  }catch(e){
   console.error(e);
-  alert("送信できませんでした。Firestore
+  alert("ログイン失敗: "+e.message);
+ }
+}
+window.adminLogin=adminLogin;
+
+async function adminLogout(){
+ isAdmin=false;
+ try{await signOut(auth);}catch(e){}
+ $("adminPanel").style.display="none";
+ $("adminAnnouncementPanel").style.display="none";
+ $("adminPlayerPanel").style.display="none";
+ $("authStatus").textContent="ログアウトしました";
+ signInAnonymously(auth).catch(console.error);
+}
+window.adminLogout=adminLogout;
+
+onAuthStateChanged(auth,async user=>{
+ if(!user)return;
+ uid=user.uid;
+ isAdmin=(uid===ADMIN_UID);
+ $("adminPanel").style.display=isAdmin?"block":"none";
+ $("adminAnnouncementPanel").style.display=isAdmin?"block":"none";
+ $("adminPlayerPanel").style.display=isAdmin?"block":"none";
+ $("authStatus").textContent=isAdmin?"管理者としてログイン中":"プレイヤーとしてログイン中";
+
+ try{
+  const ref=doc(db,"rankings",uid);
+  const snap=await getDoc(ref);
+  if(snap.exists()){
+   const data=snap.data();
+   if(!playerName&&data.name){
+    playerName=data.name;
+    localStorage.setItem("playerName",playerName);
+   }
+  }else if(playerName){
+   await syncMyRanking();
+  }
+ }catch(e){
+  console.warn("プロフィール読み込み:",e);
+ }
+ update();
+ loadRanking();
+ listenAnnouncements();
+});
+
+signInAnonymously(auth).catch(e=>{
+ $("authStatus").textContent="Firebaseログインエラー: "+e.message;
+ console.error(e);
+});
+</script>
+</body>
+</html>
