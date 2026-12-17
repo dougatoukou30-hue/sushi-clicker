@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>寿司クリッカー Ver.3.3</title>
+<title>寿司クリッカー Ver.3.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:sans-serif;background:#fff5f0;text-align:center;touch-action:manipulation;color:#34251f}
@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <p class="small">ゲーム開始後も「設定」から何度でも名前を変更できます。</p>
 </div>
 <button class="startBtn" id="startBtn">ゲームスタート</button>
-<p class="small">Ver.3.3</p>
+<p class="small">Ver.3.4</p>
 <div class="panel">
 <h3>管理者ログイン</h3>
 <input id="adminEmail" type="email" placeholder="管理者メールアドレス">
@@ -78,7 +78,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <h2>🏪寿司ショップ</h2>
 <h3>🍣 <span id="shopSushiCount">0</span></h3>
 <div class="shopItem">
-<h3>👨‍🍳 寿司職人</h3><p>自動寿司 +1 / 秒（購入ごとに効果2倍）</p>
+<h3>👨‍🍳 寿司職人</h3><p>自動寿司 +1 / 秒（購入ごとに効果1.5倍（切り上げ））</p>
 <p>次の価格：<b id="chefPriceText">50</b>🍣</p>
 <button class="shopBtn" onclick="buyChef(1)">×1</button>
 <button class="shopBtn" onclick="buyChef(10)">×10</button>
@@ -86,7 +86,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <button class="shopBtn" onclick="buyChef('MAX')">MAX</button>
 </div>
 <div class="shopItem">
-<h3>🔪 包丁強化</h3><p>クリック +1（購入ごとに効果2倍）</p>
+<h3>🔪 包丁強化</h3><p>クリック +1（購入ごとに効果1.5倍（切り上げ））</p>
 <p>次の価格：<b id="knifePriceText">100</b>🍣</p>
 <button class="shopBtn" onclick="buyKnife(1)">×1</button>
 <button class="shopBtn" onclick="buyKnife(10)">×10</button>
@@ -362,7 +362,7 @@ syncMyRanking().catch(e=>console.warn("ランキング保存:",e));
 function migrateEffectGain(oldGain){
  const n=Number(oldGain);
  if(!Number.isFinite(n)||n<=1)return 1;
- // Ver.3.3の2倍方式で保存された購入回数を推定し、1.5倍切り上げに変換
+ // Ver.3.4の2倍方式で保存された購入回数を推定し、1.5倍切り上げに変換
  const steps=Math.max(0,Math.round(Math.log2(n)));
  if(Math.abs(Math.pow(2,steps)-n)>1e-9)return Math.ceil(n);
  let gain=1;
