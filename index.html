@@ -355,9 +355,19 @@ $("saveText").style.display="block";
 setTimeout(()=>$("saveText").style.display="none",1000);
 }
 function saveGame(){
-localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
+localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,effectScaleVersion:"1.5ceil",purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
 showSaveText();
 syncMyRanking().catch(e=>console.warn("ランキング保存:",e));
+}
+function migrateEffectGain(oldGain){
+ const n=Number(oldGain);
+ if(!Number.isFinite(n)||n<=1)return 1;
+ // Ver.3.3の2倍方式で保存された購入回数を推定し、1.5倍切り上げに変換
+ const steps=Math.max(0,Math.round(Math.log2(n)));
+ if(Math.abs(Math.pow(2,steps)-n)>1e-9)return Math.ceil(n);
+ let gain=1;
+ for(let i=0;i<steps;i++)gain=Math.ceil(gain*1.5);
+ return gain;
 }
 function loadGame(){
 try{
@@ -370,6 +380,10 @@ chefPrice=Number(d.chefPrice)||50;
 knifePrice=Number(d.knifePrice)||100;
 chefGain=Number.isFinite(Number(d.chefGain))&&Number(d.chefGain)>0?Number(d.chefGain):1;
 knifeGain=Number.isFinite(Number(d.knifeGain))&&Number(d.knifeGain)>0?Number(d.knifeGain):1;
+if(d.effectScaleVersion!=="1.5ceil"){
+ chefGain=migrateEffectGain(chefGain);
+ knifeGain=migrateEffectGain(knifeGain);
+}
 purchasedUpgrades=d.purchasedUpgrades&&typeof d.purchasedUpgrades==="object"?d.purchasedUpgrades:{};
 normalUpgradeLevels=d.normalUpgradeLevels&&typeof d.normalUpgradeLevels==="object"?d.normalUpgradeLevels:{};
 // Ver.2.7初期版で通常強化を購入済みだった場合、Lv.1として引き継ぐ
@@ -919,7 +933,7 @@ window.buyChef=function(amount){
  while(bought<max&&sushi>=chefPrice){
   sushi-=chefPrice;
   auto+=chefGain;
-  chefGain*=2;
+  chefGain=Math.ceil(chefGain*1.5);
   chefPrice=Math.max(chefPrice+1,Math.ceil(chefPrice*1.5));
   bought++;
  }
@@ -933,7 +947,7 @@ window.buyKnife=function(amount){
  while(bought<max&&sushi>=knifePrice){
   sushi-=knifePrice;
   power+=knifeGain;
-  knifeGain*=2;
+  knifeGain=Math.ceil(knifeGain*1.5);
   knifePrice=Math.max(knifePrice+1,Math.ceil(knifePrice*1.5));
   bought++;
  }
@@ -1006,7 +1020,7 @@ setInterval(()=>{
 },1000);
 setInterval(()=>saveGame(),15000);
 window.addEventListener("beforeunload",()=>{
-localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
+localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,effectScaleVersion:"1.5ceil",purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
 });
 </script>
 </body>
