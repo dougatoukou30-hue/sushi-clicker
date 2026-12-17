@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>寿司クリッカー Ver.3.4</title>
+<title>寿司クリッカー Ver.4.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:sans-serif;background:#fff5f0;text-align:center;touch-action:manipulation;color:#34251f}
@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <p class="small">ゲーム開始後も「設定」から何度でも名前を変更できます。</p>
 </div>
 <button class="startBtn" id="startBtn">ゲームスタート</button>
-<p class="small">Ver.3.4</p>
+<p class="small">Ver.4.1</p>
 <div class="panel">
 <h3>管理者ログイン</h3>
 <input id="adminEmail" type="email" placeholder="管理者メールアドレス">
@@ -78,7 +78,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <h2>🏪寿司ショップ</h2>
 <h3>🍣 <span id="shopSushiCount">0</span></h3>
 <div class="shopItem">
-<h3>👨‍🍳 寿司職人</h3><p>自動寿司 +1 / 秒（購入ごとに効果1.5倍（切り上げ））</p>
+<h3>👨‍🍳 寿司職人</h3><p>自動寿司 +1 / 秒（購入ごとに効果2倍）</p>
 <p>次の価格：<b id="chefPriceText">50</b>🍣</p>
 <button class="shopBtn" onclick="buyChef(1)">×1</button>
 <button class="shopBtn" onclick="buyChef(10)">×10</button>
@@ -86,12 +86,21 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <button class="shopBtn" onclick="buyChef('MAX')">MAX</button>
 </div>
 <div class="shopItem">
-<h3>🔪 包丁強化</h3><p>クリック +1（購入ごとに効果1.5倍（切り上げ））</p>
+<h3>🔪 包丁強化</h3><p>クリック +1（購入ごとに効果2倍）</p>
 <p>次の価格：<b id="knifePriceText">100</b>🍣</p>
 <button class="shopBtn" onclick="buyKnife(1)">×1</button>
 <button class="shopBtn" onclick="buyKnife(10)">×10</button>
 <button class="shopBtn" onclick="buyKnife(100)">×100</button>
 <button class="shopBtn" onclick="buyKnife('MAX')">MAX</button>
+</div>
+<div class="shopItem" id="offlineResearchPanel">
+<h3>🌙 放置研究所</h3>
+<p>アプリを閉じている間の生産効率を強化します。</p>
+<p>現在の効率：<b id="offlineEfficiencyText">50%</b>　研究Lv.<b id="offlineResearchLevelText">0</b>/5</p>
+<p>オフライン生産上限：12時間</p>
+<p>次の研究費用：<b id="offlineResearchPriceText">500</b>🍣</p>
+<button class="shopBtn" id="offlineResearchButton" onclick="buyOfflineResearch()">研究する</button>
+<p class="small">研究Lv.1ごとに効率+10%。最大100%。</p>
 </div>
 <h2>⚔️ 通常アップグレード</h2>
 <div id="normalUpgradeList"></div>
@@ -231,6 +240,13 @@ let chefGain=1,knifeGain=1;
 let purchasedUpgrades={};
 let normalUpgradeLevels={};
 let miracleTimer=0;
+let offlineResearchLevel=0;
+let lastSavedAt=0;
+let offlineRewardPending=0;
+const OFFLINE_CAP_SECONDS=12*60*60;
+const OFFLINE_RESEARCH_COSTS=[500,2500,12500,62500,312500];
+function offlineEfficiency(){return Math.min(1,0.5+Math.max(0,Math.min(5,offlineResearchLevel))*0.1);}
+function offlineResearchPrice(){return OFFLINE_RESEARCH_COSTS[offlineResearchLevel]??null;}
 // セーブデータ移行時の二重加算防止フラグ（ES moduleはstrict mode）
 let normalUpgradePowerApplied=true;
  
@@ -254,7 +270,7 @@ const upgradeDefinitions=[
 ];
 function normalUpgradePrice(u){
  const level=Number(normalUpgradeLevels[u.id])||0;
- return Math.floor(u.price*Math.pow(1.5,level));
+ return Math.min(Number.MAX_SAFE_INTEGER,Math.floor(u.price*Math.pow(1.5,Math.min(level,80))));
 }
 let activeMultiplierEvents=[];
 function currentEventMultiplier(){
@@ -355,20 +371,23 @@ $("saveText").style.display="block";
 setTimeout(()=>$("saveText").style.display="none",1000);
 }
 function saveGame(){
-localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,effectScaleVersion:"1.5ceil",purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
+lastSavedAt=Date.now();
+localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true,offlineResearchLevel,lastSavedAt}));
 showSaveText();
 syncMyRanking().catch(e=>console.warn("ランキング保存:",e));
 }
-function migrateEffectGain(oldGain){
- const n=Number(oldGain);
- if(!Number.isFinite(n)||n<=1)return 1;
- // Ver.3.4の2倍方式で保存された購入回数を推定し、1.5倍切り上げに変換
- const steps=Math.max(0,Math.round(Math.log2(n)));
- if(Math.abs(Math.pow(2,steps)-n)>1e-9)return Math.ceil(n);
- let gain=1;
- for(let i=0;i<steps;i++)gain=Math.ceil(gain*1.5);
- return gain;
+function applyOfflineProduction(){
+ if(!lastSavedAt)return 0;
+ const elapsed=Math.max(0,Math.floor((Date.now()-lastSavedAt)/1000));
+ const creditedSeconds=Math.min(elapsed,OFFLINE_CAP_SECONDS);
+ if(creditedSeconds<5||auto<=0)return 0;
+ const earned=Math.floor(autoPower()*creditedSeconds*offlineEfficiency());
+ if(!Number.isFinite(earned)||earned<=0)return 0;
+ sushi+=earned;
+ offlineRewardPending=earned;
+ return earned;
 }
+ 
 function loadGame(){
 try{
 const d=JSON.parse(localStorage.getItem("sushiSave")||"null");
@@ -380,12 +399,11 @@ chefPrice=Number(d.chefPrice)||50;
 knifePrice=Number(d.knifePrice)||100;
 chefGain=Number.isFinite(Number(d.chefGain))&&Number(d.chefGain)>0?Number(d.chefGain):1;
 knifeGain=Number.isFinite(Number(d.knifeGain))&&Number(d.knifeGain)>0?Number(d.knifeGain):1;
-if(d.effectScaleVersion!=="1.5ceil"){
- chefGain=migrateEffectGain(chefGain);
- knifeGain=migrateEffectGain(knifeGain);
-}
+ 
 purchasedUpgrades=d.purchasedUpgrades&&typeof d.purchasedUpgrades==="object"?d.purchasedUpgrades:{};
 normalUpgradeLevels=d.normalUpgradeLevels&&typeof d.normalUpgradeLevels==="object"?d.normalUpgradeLevels:{};
+offlineResearchLevel=Math.max(0,Math.min(5,Math.floor(Number(d.offlineResearchLevel)||0)));
+lastSavedAt=Math.max(0,Number(d.lastSavedAt)||0);
 // Ver.2.7初期版で通常強化を購入済みだった場合、Lv.1として引き継ぐ
 for(const u of upgradeDefinitions){
  if(u.category==="normal"&&purchasedUpgrades[u.id]){
@@ -427,6 +445,14 @@ if(eventLabel){
 $("shopSushiCount").textContent=formatNumber(sushi);
 $("chefPriceText").textContent=formatNumber(chefPrice);
 $("knifePriceText").textContent=formatNumber(knifePrice);
+$("offlineEfficiencyText").textContent=Math.round(offlineEfficiency()*100)+"%";
+$("offlineResearchLevelText").textContent=offlineResearchLevel;
+const researchPrice=offlineResearchPrice();
+$("offlineResearchPriceText").textContent=researchPrice===null?"MAX":formatNumber(researchPrice);
+const researchButton=$("offlineResearchButton");
+researchButton.disabled=researchPrice===null||sushi<researchPrice;
+researchButton.textContent=researchPrice===null?"研究完了":"研究する（+10%）";
+researchButton.style.opacity=researchButton.disabled?".55":"1";
 $("currentName").textContent=playerName||"未登録";
 updateLocalTitle();
 }
@@ -923,9 +949,18 @@ window.adminLogout=adminLogout;
 window.resetLocalSave=function(){
 if(!confirm("この端末のゲーム進行をリセットしますか？"))return;
 localStorage.removeItem("sushiSave");
-sushi=0;power=1;auto=0;chefPrice=50;knifePrice=100;chefGain=1;knifeGain=1;purchasedUpgrades={};normalUpgradeLevels={};normalUpgradePowerApplied=true;miracleTimer=0;renderUpgrades();
+sushi=0;power=1;auto=0;chefPrice=50;knifePrice=100;chefGain=1;knifeGain=1;purchasedUpgrades={};normalUpgradeLevels={};normalUpgradePowerApplied=true;miracleTimer=0;offlineResearchLevel=0;lastSavedAt=Date.now();renderUpgrades();
 update();saveGame();
 };
+window.buyOfflineResearch=function(){
+ const price=offlineResearchPrice();
+ if(price===null){alert("放置研究は最大レベルです");return;}
+ if(sushi<price){alert("寿司が足りないよ");return;}
+ sushi-=price;
+ offlineResearchLevel++;
+ update();saveGame();
+};
+ 
 window.buyChef=function(amount){
  const max=amount==="MAX"?Infinity:Number(amount);
  if(!(max===Infinity||(Number.isInteger(max)&&max>0)))return;
@@ -933,7 +968,7 @@ window.buyChef=function(amount){
  while(bought<max&&sushi>=chefPrice){
   sushi-=chefPrice;
   auto+=chefGain;
-  chefGain=Math.ceil(chefGain*1.5);
+  chefGain*=2;
   chefPrice=Math.max(chefPrice+1,Math.ceil(chefPrice*1.5));
   bought++;
  }
@@ -947,7 +982,7 @@ window.buyKnife=function(amount){
  while(bought<max&&sushi>=knifePrice){
   sushi-=knifePrice;
   power+=knifeGain;
-  knifeGain=Math.ceil(knifeGain*1.5);
+  knifeGain*=2;
   knifePrice=Math.max(knifePrice+1,Math.ceil(knifePrice*1.5));
   bought++;
  }
@@ -1005,8 +1040,13 @@ console.error(e);
 }
  
 loadGame();
+const offlineEarned=applyOfflineProduction();
+lastSavedAt=Date.now();
 update();
 renderUpgrades();
+if(offlineEarned>0){
+ setTimeout(()=>alert("🌙 おかえりなさい！\nオフライン生産で "+formatNumber(offlineEarned)+" 🍣 獲得しました。\n効率："+Math.round(offlineEfficiency()*100)+"%（上限12時間）"),700);
+}
 initializeAuth();
  
 setInterval(()=>{
@@ -1020,7 +1060,8 @@ setInterval(()=>{
 },1000);
 setInterval(()=>saveGame(),15000);
 window.addEventListener("beforeunload",()=>{
-localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,effectScaleVersion:"1.5ceil",purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
+lastSavedAt=Date.now();
+localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true,offlineResearchLevel,lastSavedAt}));
 });
 </script>
 </body>
