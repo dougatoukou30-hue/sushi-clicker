@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>寿司クリッカー Ver.2.3</title>
+<title>寿司クリッカー Ver.2.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:sans-serif;background:#fff5f0;text-align:center;touch-action:manipulation;color:#34251f}
@@ -35,6 +35,8 @@ textarea{min-height:90px;resize:vertical}
 #toast h3{margin:0 0 8px;color:#ffd45c}
 hr{border:0;border-top:1px solid #eee;margin:15px 0}
 .danger{background:#ffcaca}
+.playerRow{background:#fffaf5;border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0;text-align:left}
+.playerRow button{font-size:14px;padding:9px 12px}
 </style>
 </head>
 <body>
@@ -50,7 +52,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <p class="small">ゲーム開始後も「設定」から何度でも名前を変更できます。</p>
 </div>
 <button class="startBtn" id="startBtn">ゲームスタート</button>
-<p class="small">Ver.2.3</p>
+<p class="small">Ver.2.4</p>
 <div class="panel">
 <h3>管理者ログイン</h3>
 <input id="adminEmail" type="email" placeholder="管理者メールアドレス">
@@ -118,14 +120,21 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <div><button class="shopBtn" onclick="changeName()">名前を変更する</button></div>
 <p class="small">何回でも無料です。ほかの人が使っている名前には変更できません。</p>
 </div>
+
 <div class="panel" id="adminPanel" style="display:none">
 <h3>👑 管理者メニュー</h3>
 <p>自分のスコアのみ変更できます。</p>
 <input id="adminScoreInput" type="number" min="0" step="1" placeholder="新しい寿司数">
 <button class="shopBtn" onclick="adminSetOwnScore()">自分のスコアを変更</button>
 <hr>
+<h3>🛡️ プレイヤー管理</h3>
+<p class="small">ランキングからの削除・復帰ができます。ゲームデータとプロフィールは削除されません。</p>
+<button class="shopBtn" onclick="loadAdminPlayers()">🔄 プレイヤー一覧を更新</button>
+<div id="adminPlayerList">読み込みボタンを押してください。</div>
+<hr>
 <button class="shopBtn" onclick="adminLogout()">管理者ログアウト</button>
 </div>
+
 <div class="panel">
 <button class="shopBtn" onclick="saveGame()">💾 セーブ</button>
 <button class="shopBtn danger" onclick="resetLocalSave()">ローカルセーブをリセット</button>
@@ -148,7 +157,7 @@ getAuth,signInAnonymously,signInWithEmailAndPassword,
 signOut,onAuthStateChanged,setPersistence,browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
-getFirestore,doc,getDoc,setDoc,collection,
+getFirestore,doc,getDoc,setDoc,deleteDoc,collection,
 query,orderBy,limit,onSnapshot,getDocs,where,addDoc,
 serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -174,7 +183,6 @@ let sushi=0,power=1,auto=0;
 let chefPrice=50,knifePrice=100;
 let rankingsUnsub=null,announcementsUnsub=null;
 let announcementCache=[];
-let authInitialized=false;
 let authBusy=false;
 
 const $=id=>document.getElementById(id);
@@ -289,14 +297,23 @@ alert("名前を変更しました！");
 }
 window.changeName=changeName;
 
+/* ランキング除外チェック */
+async function isRankingExcluded(targetUid){
+const snap=await getDoc(doc(db,"rankingExclusions",targetUid));
+return snap.exists();
+}
+
+/* 自分のランキング同期。除外中なら登録しない */
 async function syncMyRanking(){
 if(!uid||!playerName)return;
+if(await isRankingExcluded(uid))return;
 await setDoc(doc(db,"rankings",uid),{
 name:playerName,nameLower:playerName.toLowerCase(),
 score:Math.max(0,Math.floor(sushi)),power,auto,
 updatedAt:serverTimestamp()
 },{merge:true});
 }
+
 async function loadRanking(){
 if(!uid){$("rankingList").textContent="ログイン中です...";return;}
 if(rankingsUnsub)rankingsUnsub();
@@ -313,6 +330,145 @@ $("rankingList").appendChild(row);
 });
 },e=>{$("rankingList").textContent="ランキングを取得できません: "+e.message;});
 }
+
+/* 管理者専用：プレイヤー一覧 */
+async function loadAdminPlayers(){
+if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ利用できます");return;}
+const box=$("adminPlayerList");
+box.textContent="読み込み中...";
+try{
+const [rankSnap,excludedSnap]=await Promise.all([
+getDocs(collection(db,"rankings")),
+getDocs(collection(db,"rankingExclusions"))
+]);
+box.innerHTML="";
+const excludedIds=new Set(excludedSnap.docs.map(d=>d.id));
+
+const heading=document.createElement("h4");
+heading.textContent="🏆 ランキング登録中のプレイヤー";
+box.appendChild(heading);
+
+let activeCount=0;
+rankSnap.forEach(d=>{
+const v=d.data();
+activeCount++;
+const row=document.createElement("div");
+row.className="playerRow";
+const name=document.createElement("b");
+name.textContent=v.name||"名無し";
+const info=document.createElement("p");
+info.textContent="UID: "+d.id+" / スコア: "+formatNumber(v.score||0)+" / クリック力: "+formatNumber(v.power||1)+" / 自動: "+formatNumber(v.auto||0);
+row.append(name,info);
+
+if(d.id===ADMIN_UID){
+const note=document.createElement("p");
+note.className="small";
+note.textContent="管理者アカウント（削除不可）";
+row.appendChild(note);
+}else{
+const btn=document.createElement("button");
+btn.className="shopBtn danger";
+btn.textContent="ランキングから削除";
+btn.onclick=()=>adminRemoveRanking(d.id,v);
+row.appendChild(btn);
+}
+box.appendChild(row);
+});
+if(!activeCount){
+const empty=document.createElement("p");
+empty.textContent="ランキング登録中のプレイヤーはいません。";
+box.appendChild(empty);
+}
+
+const divider=document.createElement("hr");
+box.appendChild(divider);
+const excludedHeading=document.createElement("h4");
+excludedHeading.textContent="🚫 ランキングから除外中";
+box.appendChild(excludedHeading);
+
+let excludedCount=0;
+excludedSnap.forEach(d=>{
+const v=d.data();
+excludedCount++;
+const row=document.createElement("div");
+row.className="playerRow";
+const name=document.createElement("b");
+name.textContent=v.name||"名前不明";
+const info=document.createElement("p");
+info.textContent="UID: "+d.id+" / 削除前スコア: "+formatNumber(v.score||0);
+const btn=document.createElement("button");
+btn.className="shopBtn";
+btn.textContent="ランキングに復帰";
+btn.onclick=()=>adminRestoreRanking(d.id,v);
+row.append(name,info,btn);
+box.appendChild(row);
+});
+if(!excludedCount){
+const empty=document.createElement("p");
+empty.textContent="除外中のプレイヤーはいません。";
+box.appendChild(empty);
+}
+}catch(e){
+console.error(e);
+box.textContent="一覧を取得できません: "+e.message;
+}
+}
+
+/* 管理者専用：ランキングから削除 */
+async function adminRemoveRanking(targetUid,data){
+if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ実行できます");return;}
+if(targetUid===ADMIN_UID){alert("管理者自身は削除できません");return;}
+if(!confirm("このプレイヤーをランキングから削除しますか？\n\nプロフィールとゲームデータは残ります。\nランキングへの自動復帰は停止されます。"))return;
+
+try{
+const rankingRef=doc(db,"rankings",targetUid);
+const current=await getDoc(rankingRef);
+const saved=current.exists()?current.data():data;
+
+await setDoc(doc(db,"rankingExclusions",targetUid),{
+name:saved.name||"名無し",
+nameLower:saved.nameLower||(saved.name||"").toLowerCase(),
+score:saved.score||0,
+power:saved.power||1,
+auto:saved.auto||0,
+excludedAt:serverTimestamp(),
+excludedBy:uid
+});
+await deleteDoc(rankingRef);
+alert("ランキングから削除しました。ゲームデータとプロフィールは保持されています。");
+await loadAdminPlayers();
+}catch(e){
+console.error(e);
+alert("削除に失敗しました: "+e.message);
+}
+}
+
+/* 管理者専用：ランキングに復帰 */
+async function adminRestoreRanking(targetUid,data){
+if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ実行できます");return;}
+if(!confirm((data.name||"このプレイヤー")+" をランキングに復帰させますか？"))return;
+
+try{
+await setDoc(doc(db,"rankings",targetUid),{
+name:data.name||"名無し",
+nameLower:data.nameLower||(data.name||"").toLowerCase(),
+score:data.score||0,
+power:data.power||1,
+auto:data.auto||0,
+updatedAt:serverTimestamp()
+});
+await deleteDoc(doc(db,"rankingExclusions",targetUid));
+alert("ランキングに復帰しました！");
+await loadAdminPlayers();
+}catch(e){
+console.error(e);
+alert("復帰に失敗しました: "+e.message);
+}
+}
+window.loadAdminPlayers=loadAdminPlayers;
+window.adminRemoveRanking=adminRemoveRanking;
+window.adminRestoreRanking=adminRestoreRanking;
+
 function listenAnnouncements(){
 if(announcementsUnsub)announcementsUnsub();
 const q=query(collection(db,"announcements"),orderBy("createdAt","desc"),limit(30));
@@ -360,7 +516,7 @@ alert("全プレイヤーにお知らせを送信しました");
 window.sendAnnouncement=sendAnnouncement;
 
 async function adminSetOwnScore(){
-if(!isAdmin){alert("管理者のみ利用できます");return;}
+if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ利用できます");return;}
 const value=Number($("adminScoreInput").value);
 if(!Number.isFinite(value)||value<0){alert("0以上の数値を入力してください");return;}
 sushi=Math.floor(value);update();saveGame();
@@ -375,7 +531,9 @@ if(!email||!password){alert("メールアドレスとパスワードを入力し
 try{
 const result=await signInWithEmailAndPassword(auth,email,password);
 if(result.user.uid!==ADMIN_UID){
-await signOut(auth);alert("このアカウントには管理者権限がありません");return;
+await signOut(auth);
+alert("このアカウントには管理者権限がありません");
+return;
 }
 uid=result.user.uid;isAdmin=true;
 $("authStatus").textContent="管理者としてログインしました";
@@ -388,11 +546,12 @@ alert("管理者ログイン成功！");
 window.adminLogin=adminLogin;
 
 async function adminLogout(){
-isAdmin=false;
+if(!isAdmin)return;
 try{
-await signOut(auth);
+isAdmin=false;
 $("adminPanel").style.display="none";
 $("adminAnnouncementPanel").style.display="none";
+await signOut(auth);
 $("authStatus").textContent="ログアウトしました";
 }catch(e){console.error(e);alert("ログアウトに失敗しました: "+e.message);}
 }
@@ -423,40 +582,28 @@ if(!bought)alert("寿司が足りないよ");
 update();saveGame();
 };
 
-/* Firebase認証：保存済みUIDを優先して復元 */
+/* Firebase認証：保存済みログインを復元 */
 async function initializeAuth(){
 try{
 await setPersistence(auth,browserLocalPersistence);
-
 onAuthStateChanged(auth,async user=>{
 if(!user){
 if(!authBusy){
 authBusy=true;
-try{
-await signInAnonymously(auth);
-}catch(e){
+try{await signInAnonymously(auth);}
+catch(e){
 $("authStatus").textContent="匿名ログインエラー: "+e.message;
 console.error(e);
-}finally{
-authBusy=false;
-}
+}finally{authBusy=false;}
 }
 return;
 }
 
-authInitialized=true;
 uid=user.uid;
 isAdmin=uid===ADMIN_UID;
-
-if(isAdmin){
-$("adminPanel").style.display="block";
-$("adminAnnouncementPanel").style.display="block";
-$("authStatus").textContent="管理者としてログイン中";
-}else{
-$("adminPanel").style.display="none";
-$("adminAnnouncementPanel").style.display="none";
-$("authStatus").textContent="プレイヤーとしてログイン中";
-}
+$("adminPanel").style.display=isAdmin?"block":"none";
+$("adminAnnouncementPanel").style.display=isAdmin?"block":"none";
+$("authStatus").textContent=isAdmin?"管理者としてログイン中":"プレイヤーとしてログイン中";
 
 try{
 const ref=doc(db,"rankings",uid);
@@ -467,7 +614,7 @@ if(!playerName&&data.name){
 playerName=data.name;
 localStorage.setItem("playerName",playerName);
 }
-}else if(playerName){
+}else if(playerName&&!await isRankingExcluded(uid)){
 await syncMyRanking();
 }
 }catch(e){console.warn("プロフィール読み込み:",e);}
