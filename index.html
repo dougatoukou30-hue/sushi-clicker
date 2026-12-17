@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>寿司クリッカー Ver.2.8</title>
+<title>寿司クリッカー Ver.3.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:sans-serif;background:#fff5f0;text-align:center;touch-action:manipulation;color:#34251f}
@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <p class="small">ゲーム開始後も「設定」から何度でも名前を変更できます。</p>
 </div>
 <button class="startBtn" id="startBtn">ゲームスタート</button>
-<p class="small">Ver.2.8</p>
+<p class="small">Ver.3.3</p>
 <div class="panel">
 <h3>管理者ログイン</h3>
 <input id="adminEmail" type="email" placeholder="管理者メールアドレス">
@@ -64,6 +64,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
  
 <section id="game" class="screen">
 <h1>🍣寿司クリッカー</h1>
+<div id="activeEventLabel" class="notice" style="display:none;text-align:center"></div>
 <div class="stats">
 <div class="statBox">🍣寿司<br><b id="count">0</b></div>
 <div class="statBox">👆クリック<br><b id="power">1</b></div>
@@ -77,7 +78,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <h2>🏪寿司ショップ</h2>
 <h3>🍣 <span id="shopSushiCount">0</span></h3>
 <div class="shopItem">
-<h3>👨‍🍳 寿司職人</h3><p>自動寿司 +1 / 秒</p>
+<h3>👨‍🍳 寿司職人</h3><p>自動寿司 +1 / 秒（購入ごとに効果2倍）</p>
 <p>次の価格：<b id="chefPriceText">50</b>🍣</p>
 <button class="shopBtn" onclick="buyChef(1)">×1</button>
 <button class="shopBtn" onclick="buyChef(10)">×10</button>
@@ -85,7 +86,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <button class="shopBtn" onclick="buyChef('MAX')">MAX</button>
 </div>
 <div class="shopItem">
-<h3>🔪 包丁強化</h3><p>クリック +1</p>
+<h3>🔪 包丁強化</h3><p>クリック +1（購入ごとに効果2倍）</p>
 <p>次の価格：<b id="knifePriceText">100</b>🍣</p>
 <button class="shopBtn" onclick="buyKnife(1)">×1</button>
 <button class="shopBtn" onclick="buyKnife(10)">×10</button>
@@ -148,16 +149,30 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <p id="giftStatus" class="small"></p>
 <hr>
 <h3>⚡ 管理者イベント</h3>
-<p class="small">クリック力・自動生産数を永久に追加します。イベント終了後も数値は残ります。</p>
-<select id="eventTarget" style="font-size:18px;padding:10px;border-radius:9px;margin:5px">
-<option value="all">ランキング登録中の全プレイヤー</option>
-<option value="single">個別プレイヤー</option>
+<p class="small">登録プレイヤー全員にイベントを配布します。個別指定機能はありません。</p>
+<select id="eventType" onchange="toggleEventFields()">
+<option value="multiplier">期間限定倍率イベント</option>
+<option value="permanent">永久強化イベント</option>
 </select>
-<input id="eventTargetName" maxlength="16" placeholder="個別プレイヤー名">
+<div id="multiplierFields">
+<label for="eventMultiplier">倍率（×）</label>
+<input id="eventMultiplier" type="number" min="2" max="1000000" step="1" value="2" placeholder="倍率（例：2なら×2）">
+<label for="eventDurationMinutes">時間（分・秒）</label>
+<div style="display:flex;gap:8px;align-items:center;justify-content:center">
+<input id="eventDurationMinutes" type="number" min="0" max="10080" step="1" value="1" placeholder="分" style="width:42%">
+<span>分</span>
+<input id="eventDurationSeconds" type="number" min="0" max="59" step="1" value="0" placeholder="秒" style="width:42%">
+<span>秒</span>
+</div>
+<p class="small">例：×7を2分30秒にしたい場合は、倍率「7」、分「2」、秒「30」と入力。</p>
+<p class="small">クリック力と自動生産の両方に倍率がかかります。重複時は一番強い倍率のみ有効です。</p>
+</div>
+<div id="permanentFields" style="display:none">
 <input id="eventClickAdd" type="number" min="0" step="1" placeholder="クリック力の追加数（0でもOK）">
 <input id="eventAutoAdd" type="number" min="0" step="1" placeholder="自動生産数の追加数（0でもOK）">
+</div>
 <input id="eventTitle" maxlength="40" placeholder="イベント名（例：ゴールド祭）">
-<button class="shopBtn" onclick="adminCreateEvent()">⚡ イベントを実行</button>
+<button class="shopBtn" onclick="adminCreateEvent()">⚡ 全員にイベントを実行</button>
 <p id="eventStatus" class="small"></p>
 <h4>📜 イベント履歴</h4>
 <button class="shopBtn" onclick="loadAdminEvents()">履歴を更新</button>
@@ -190,7 +205,7 @@ signOut,onAuthStateChanged,setPersistence,browserLocalPersistence
 import {
 getFirestore,doc,getDoc,setDoc,deleteDoc,collection,
 query,orderBy,limit,onSnapshot,getDocs,where,addDoc,
-serverTimestamp
+serverTimestamp,Timestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
  
 const firebaseConfig = {
@@ -212,9 +227,12 @@ let uid=null,isAdmin=false;
 let playerName=localStorage.getItem("playerName")||"";
 let sushi=0,power=1,auto=0;
 let chefPrice=50,knifePrice=100;
+let chefGain=1,knifeGain=1;
 let purchasedUpgrades={};
 let normalUpgradeLevels={};
 let miracleTimer=0;
+// セーブデータ移行時の二重加算防止フラグ（ES moduleはstrict mode）
+let normalUpgradePowerApplied=true;
  
 const upgradeDefinitions=[
 {id:"godKnife",name:"🔱 神の包丁",desc:"クリック +100",price:100000,type:"clickAdd",value:100,category:"normal"},
@@ -238,19 +256,31 @@ function normalUpgradePrice(u){
  const level=Number(normalUpgradeLevels[u.id])||0;
  return Math.floor(u.price*Math.pow(1.5,level));
 }
+let activeMultiplierEvents=[];
+function currentEventMultiplier(){
+ const now=Date.now();
+ let best=1;
+ activeMultiplierEvents.forEach(e=>{
+  const start=e.startsAt?.toMillis?e.startsAt.toMillis():Number(e.startsAt)||0;
+  const end=e.endsAt?.toMillis?e.endsAt.toMillis():Number(e.endsAt)||0;
+  const mult=Number(e.multiplier)||1;
+  if(start<=now&&now<end&&mult>best)best=mult;
+ });
+ return best;
+}
 function clickPower(){
  let m=1;
  for(const u of upgradeDefinitions)if(purchasedUpgrades[u.id]){
   if(u.type==="allMult"||u.type==="clickMult")m*=u.value;
  }
- return power*m;
+ return power*m*currentEventMultiplier();
 }
 function autoPower(){
  let m=1;
  for(const u of upgradeDefinitions)if(purchasedUpgrades[u.id]){
   if(u.type==="allMult"||u.type==="autoMult")m*=u.value;
  }
- return auto*m;
+ return auto*m*currentEventMultiplier();
 }
 function renderUpgrades(){
  for(const category of ["normal","special"]){
@@ -325,7 +355,7 @@ $("saveText").style.display="block";
 setTimeout(()=>$("saveText").style.display="none",1000);
 }
 function saveGame(){
-localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
+localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
 showSaveText();
 syncMyRanking().catch(e=>console.warn("ランキング保存:",e));
 }
@@ -338,6 +368,8 @@ power=Number(d.power)||1;
 auto=Number(d.auto)||0;
 chefPrice=Number(d.chefPrice)||50;
 knifePrice=Number(d.knifePrice)||100;
+chefGain=Number.isFinite(Number(d.chefGain))&&Number(d.chefGain)>0?Number(d.chefGain):1;
+knifeGain=Number.isFinite(Number(d.knifeGain))&&Number(d.knifeGain)>0?Number(d.knifeGain):1;
 purchasedUpgrades=d.purchasedUpgrades&&typeof d.purchasedUpgrades==="object"?d.purchasedUpgrades:{};
 normalUpgradeLevels=d.normalUpgradeLevels&&typeof d.normalUpgradeLevels==="object"?d.normalUpgradeLevels:{};
 // Ver.2.7初期版で通常強化を購入済みだった場合、Lv.1として引き継ぐ
@@ -361,6 +393,23 @@ function update(){
 $("count").textContent=formatNumber(sushi);
 $("power").textContent=formatNumber(clickPower());
 $("auto").textContent=formatNumber(autoPower());
+const activeMult=currentEventMultiplier();
+let eventLabel=$("activeEventLabel");
+if(eventLabel){
+ const now=Date.now();
+ const strongest=activeMultiplierEvents.filter(e=>{
+  const start=e.startsAt?.toMillis?e.startsAt.toMillis():Number(e.startsAt)||0;
+  const end=e.endsAt?.toMillis?e.endsAt.toMillis():Number(e.endsAt)||0;
+  return start<=now&&now<end&&Number(e.multiplier)===activeMult;
+ });
+ if(activeMult>1&&strongest.length){
+  const endTimes=strongest.map(e=>e.endsAt?.toMillis?e.endsAt.toMillis():Number(e.endsAt)||0);
+  const nearest=Math.max(...endTimes);
+  const remain=Math.max(0,Math.ceil((nearest-now)/1000));
+  eventLabel.textContent="⚡全員イベント開催中！ ×"+activeMult+"\n残り時間："+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
+  eventLabel.style.display="block";
+ }else eventLabel.style.display="none";
+}
 $("shopSushiCount").textContent=formatNumber(sushi);
 $("chefPriceText").textContent=formatNumber(chefPrice);
 $("knifePriceText").textContent=formatNumber(knifePrice);
@@ -661,82 +710,89 @@ async function adminDistributeSushi(){
 }
 window.adminDistributeSushi=adminDistributeSushi;
  
-/* 寿司イベント：自分宛てのイベントを1回だけ適用 */
+/* 全プレイヤー向けイベント受信 */
 function listenGameEvents(){
  if(eventsUnsub)eventsUnsub();
  if(!uid)return;
  const eventQuery=query(collection(db,"gameEvents"),where("targetUid","==",uid));
  eventsUnsub=onSnapshot(eventQuery,snap=>{
+  activeMultiplierEvents=[];
   let changed=false;
-  snap.docChanges().forEach(change=>{
-   if(change.type!=="added")return;
-   const eventId=change.doc.id;
-   if(processedEventIds.has(eventId))return;
-   const data=change.doc.data();
-   const clickAdd=Number(data.clickAdd);
-   const autoAdd=Number(data.autoAdd);
-   if(!Number.isSafeInteger(clickAdd)||!Number.isSafeInteger(autoAdd)||clickAdd<0||autoAdd<0)return;
-   power+=clickAdd;
-   auto+=autoAdd;
-   processedEventIds.add(eventId);
-   changed=true;
-   alert("⚡ イベント適用！\n"+(data.title||"管理者イベント")+"\nクリック力 +"+formatNumber(clickAdd)+"\n自動生産 +"+formatNumber(autoAdd));
+  snap.forEach(docSnap=>{
+   const data=docSnap.data();
+   if(data.type==="multiplier"){
+    activeMultiplierEvents.push(data);
+    const start=data.startsAt?.toMillis?data.startsAt.toMillis():0;
+    const end=data.endsAt?.toMillis?data.endsAt.toMillis():0;
+    if(start<=Date.now()&&Date.now()<end&&!processedEventIds.has(docSnap.id)){
+     processedEventIds.add(docSnap.id);
+     alert("⚡ 期間限定イベント開始！\n"+(data.title||"管理者イベント")+"\nクリック・自動生産 ×"+data.multiplier);
+    }
+   }else if(!processedEventIds.has(docSnap.id)){
+    const clickAdd=Number(data.clickAdd),autoAdd=Number(data.autoAdd);
+    if(Number.isSafeInteger(clickAdd)&&Number.isSafeInteger(autoAdd)&&clickAdd>=0&&autoAdd>=0){
+     power+=clickAdd;auto+=autoAdd;processedEventIds.add(docSnap.id);changed=true;
+     alert("⚡ 永久強化イベント！\n"+(data.title||"管理者イベント")+"\nクリック力 +"+formatNumber(clickAdd)+"\n自動生産 +"+formatNumber(autoAdd));
+    }
+   }
   });
-  if(changed){
-   localStorage.setItem("processedSushiEventIds",JSON.stringify([...processedEventIds]));
-   update();
-   saveGame();
-  }
+  localStorage.setItem("processedSushiEventIds",JSON.stringify([...processedEventIds]));
+  update();
+  if(changed)saveGame();
  },e=>console.warn("イベント受信エラー:",e));
 }
  
-/* 管理者専用：全員または指定プレイヤーに永久強化イベント */
+function toggleEventFields(){
+ const timed=$("eventType").value==="multiplier";
+ $("multiplierFields").style.display=timed?"block":"none";
+ $("permanentFields").style.display=timed?"none":"block";
+}
+window.toggleEventFields=toggleEventFields;
+ 
+/* 管理者専用：ランキング登録中の全員へイベント配布 */
 async function adminCreateEvent(){
  if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ利用できます");return;}
- const mode=$("eventTarget").value;
+ const type=$("eventType").value;
  const title=$("eventTitle").value.trim()||"管理者イベント";
- const clickAdd=Number($("eventClickAdd").value);
- const autoAdd=Number($("eventAutoAdd").value);
- if(!Number.isSafeInteger(clickAdd)||!Number.isSafeInteger(autoAdd)||clickAdd<0||autoAdd<0||clickAdd+autoAdd===0){
-  alert("クリック力または自動生産数に1以上の整数を入力してください");return;
+ let eventData={type,title,senderUid:uid,createdAt:serverTimestamp()};
+ let description="";
+ if(type==="multiplier"){
+  const multiplier=Number($("eventMultiplier").value);
+  const minutes=Number($("eventDurationMinutes").value);
+  const seconds=Number($("eventDurationSeconds").value);
+  const duration=minutes*60+seconds;
+  if(!Number.isSafeInteger(multiplier)||multiplier<2||multiplier>1000000){alert("倍率は2〜1,000,000の整数で入力してください");return;}
+  if(!Number.isSafeInteger(minutes)||minutes<0||minutes>10080||!Number.isSafeInteger(seconds)||seconds<0||seconds>59||duration<=0){alert("時間は0〜10,080分、秒は0〜59秒で、合計1秒以上にしてください");return;}
+  const now=Date.now();
+  eventData.multiplier=multiplier;
+  eventData.startsAt=Timestamp.fromMillis(now);
+  eventData.endsAt=Timestamp.fromMillis(now+duration*1000);
+  description="倍率：×"+multiplier+"\n期間："+(minutes?minutes+"分":"")+(seconds?seconds+"秒":"")+"\n対象：登録プレイヤー全員";
+ }else{
+  const clickAdd=Number($("eventClickAdd").value);
+  const autoAdd=Number($("eventAutoAdd").value);
+  if(!Number.isSafeInteger(clickAdd)||!Number.isSafeInteger(autoAdd)||clickAdd<0||autoAdd<0||clickAdd+autoAdd===0){alert("クリック力または自動生産数を1以上入力してください");return;}
+  if(clickAdd>1000000000||autoAdd>1000000000){alert("追加数は1,000,000,000以下にしてください");return;}
+  eventData.clickAdd=clickAdd;eventData.autoAdd=autoAdd;
+  description="クリック力 +"+formatNumber(clickAdd)+"\n自動生産 +"+formatNumber(autoAdd)+"\n対象：登録プレイヤー全員（永久）";
  }
- if(clickAdd>1000000000||autoAdd>1000000000){alert("追加数は1,000,000,000以下にしてください");return;}
  try{
-  let targets=[];
-  if(mode==="all"){
-   const snap=await getDocs(collection(db,"rankings"));
-   targets=snap.docs.map(d=>({uid:d.id,name:d.data().name||"名無し"}));
-  }else{
-   const name=$("eventTargetName").value.trim();
-   if(!name){alert("対象プレイヤー名を入力してください");return;}
-   const targetQuery=query(collection(db,"rankings"),where("nameLower","==",name.toLowerCase()));
-   const snap=await getDocs(targetQuery);
-   if(snap.size!==1){alert(snap.empty?"プレイヤーが見つかりません":"同じ名前の候補が複数あります");return;}
-   targets=snap.docs.map(d=>({uid:d.id,name:d.data().name||name}));
-  }
+  const snap=await getDocs(collection(db,"rankings"));
+  const targets=snap.docs.map(d=>({uid:d.id,name:d.data().name||"名無し"}));
   if(!targets.length){alert("対象プレイヤーがいません");return;}
-  const message=title+"\n対象："+targets.length+"人\nクリック力 +"+formatNumber(clickAdd)+"\n自動生産 +"+formatNumber(autoAdd)+"\n\nこの変更は永久に残ります。実行しますか？";
-  if(!confirm(message))return;
-  let batchCount=0;
+  if(!confirm(title+"\n"+description+"\n\n"+targets.length+"人に配布しますか？"))return;
+  let count=0;
   for(const target of targets){
-   await addDoc(collection(db,"gameEvents"),{
-    title,
-    targetUid:target.uid,
-    targetName:target.name,
-    clickAdd,
-    autoAdd,
-    senderUid:uid,
-    createdAt:serverTimestamp()
-   });
-   batchCount++;
+   await addDoc(collection(db,"gameEvents"),{...eventData,targetUid:target.uid,targetName:target.name});
+   count++;
   }
-  $("eventStatus").textContent="完了："+batchCount+"人にイベントを登録しました。";
-  $("eventClickAdd").value="";$("eventAutoAdd").value="";$("eventTitle").value="";
+  $("eventStatus").textContent="完了："+count+"人にイベントを登録しました。";
+  $("eventTitle").value="";
+  if(type==="permanent"){$("eventClickAdd").value="";$ ("eventAutoAdd").value="";}
   await loadAdminEvents();
-  alert(batchCount+"人にイベントを登録しました！");
+  alert(count+"人にイベントを配布しました！");
  }catch(e){
-  console.error(e);
-  $("eventStatus").textContent="失敗："+e.message;
+  console.error(e);$("eventStatus").textContent="失敗："+e.message;
   alert("イベントに失敗しました。Firestoreルールを確認してください。");
  }
 }
@@ -750,10 +806,10 @@ async function loadAdminEvents(){
   box.innerHTML="";
   if(snap.empty){box.textContent="イベント履歴はありません";return;}
   snap.forEach(d=>{
-   const v=d.data();
-   const row=document.createElement("div");row.className="playerRow";
+   const v=d.data();const row=document.createElement("div");row.className="playerRow";
    const name=document.createElement("b");name.textContent=v.title||"管理者イベント";
-   const detail=document.createElement("p");detail.textContent=(v.targetName||"プレイヤー")+" / クリック +"+formatNumber(v.clickAdd||0)+" / 自動 +"+formatNumber(v.autoAdd||0);
+   let detailText=v.type==="multiplier"?"全員 / ×"+v.multiplier+" / "+(v.endsAt?.toDate?v.endsAt.toDate().toLocaleString("ja-JP")+" まで":"期間情報なし"):"全員 / クリック +"+formatNumber(v.clickAdd||0)+" / 自動 +"+formatNumber(v.autoAdd||0);
+   const detail=document.createElement("p");detail.textContent=detailText;
    const date=document.createElement("p");date.className="small";date.textContent=v.createdAt?.toDate?v.createdAt.toDate().toLocaleString("ja-JP"):"日時不明";
    row.append(name,detail,date);box.appendChild(row);
   });
@@ -853,26 +909,36 @@ window.adminLogout=adminLogout;
 window.resetLocalSave=function(){
 if(!confirm("この端末のゲーム進行をリセットしますか？"))return;
 localStorage.removeItem("sushiSave");
-sushi=0;power=1;auto=0;chefPrice=50;knifePrice=100;purchasedUpgrades={};normalUpgradeLevels={};normalUpgradePowerApplied=true;miracleTimer=0;renderUpgrades();
+sushi=0;power=1;auto=0;chefPrice=50;knifePrice=100;chefGain=1;knifeGain=1;purchasedUpgrades={};normalUpgradeLevels={};normalUpgradePowerApplied=true;miracleTimer=0;renderUpgrades();
 update();saveGame();
 };
 window.buyChef=function(amount){
-let bought=0;
-const max=amount==="MAX"?Infinity:Number(amount);
-while(bought<max&&sushi>=chefPrice){
-sushi-=chefPrice;auto++;chefPrice=Math.floor(chefPrice*1.15);bought++;
-}
-if(!bought)alert("寿司が足りないよ");
-update();saveGame();
+ const max=amount==="MAX"?Infinity:Number(amount);
+ if(!(max===Infinity||(Number.isInteger(max)&&max>0)))return;
+ let bought=0;
+ while(bought<max&&sushi>=chefPrice){
+  sushi-=chefPrice;
+  auto+=chefGain;
+  chefGain*=2;
+  chefPrice=Math.max(chefPrice+1,Math.ceil(chefPrice*1.5));
+  bought++;
+ }
+ if(!bought){update();return;}
+ update();saveGame();
 };
 window.buyKnife=function(amount){
-let bought=0;
-const max=amount==="MAX"?Infinity:Number(amount);
-while(bought<max&&sushi>=knifePrice){
-sushi-=knifePrice;power++;knifePrice=Math.floor(knifePrice*1.15);bought++;
-}
-if(!bought)alert("寿司が足りないよ");
-update();saveGame();
+ const max=amount==="MAX"?Infinity:Number(amount);
+ if(!(max===Infinity||(Number.isInteger(max)&&max>0)))return;
+ let bought=0;
+ while(bought<max&&sushi>=knifePrice){
+  sushi-=knifePrice;
+  power+=knifeGain;
+  knifeGain*=2;
+  knifePrice=Math.max(knifePrice+1,Math.ceil(knifePrice*1.5));
+  bought++;
+ }
+ if(!bought){update();return;}
+ update();saveGame();
 };
  
 /* Firebase認証：保存済みログインを復元 */
@@ -940,7 +1006,7 @@ setInterval(()=>{
 },1000);
 setInterval(()=>saveGame(),15000);
 window.addEventListener("beforeunload",()=>{
-localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
+localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,chefGain,knifeGain,purchasedUpgrades,normalUpgradeLevels,normalUpgradePowerApplied:true}));
 });
 </script>
 </body>
