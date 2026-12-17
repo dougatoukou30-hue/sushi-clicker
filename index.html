@@ -1,10 +1,10 @@
-
+ 
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>寿司クリッカー Ver.2.5</title>
+<title>寿司クリッカー Ver.2.6</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:sans-serif;background:#fff5f0;text-align:center;touch-action:manipulation;color:#34251f}
@@ -42,7 +42,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <body>
 <div id="saveText">💾 セーブ完了</div>
 <div id="toast"><h3>⚡ ADMIN ABUSE ⚡</h3><div id="toastMessage"></div><button class="shopBtn" onclick="hideToast()">閉じる</button></div>
-
+ 
 <section id="title" class="screen active">
 <h1>寿司<br>クリッカー</h1>
 <div class="panel">
@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <p class="small">ゲーム開始後も「設定」から何度でも名前を変更できます。</p>
 </div>
 <button class="startBtn" id="startBtn">ゲームスタート</button>
-<p class="small">Ver.2.5</p>
+<p class="small">Ver.2.6</p>
 <div class="panel">
 <h3>管理者ログイン</h3>
 <input id="adminEmail" type="email" placeholder="管理者メールアドレス">
@@ -61,7 +61,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <div id="authStatus" class="small">通常プレイヤーは匿名で参加できます。</div>
 </div>
 </section>
-
+ 
 <section id="game" class="screen">
 <h1>🍣寿司クリッカー</h1>
 <div class="stats">
@@ -72,7 +72,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <div id="sushiArea"><img id="sushi" draggable="false" alt="寿司" src="https://irasutofree.com//media/2022/10/14/00007193.original.png"></div>
 <p class="small">寿司をタップ！ PC・キーボードはSpaceキーでもOK</p>
 </section>
-
+ 
 <section id="shop" class="screen">
 <h2>🏪寿司ショップ</h2>
 <h3>🍣 <span id="shopSushiCount">0</span></h3>
@@ -98,13 +98,13 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <p class="small">特殊アップグレードは各1回だけ購入できます。効果は重なります。</p>
 <div id="specialUpgradeList"></div>
 </section>
-
+ 
 <section id="ranking" class="screen">
 <h2>🏆オンラインランキング</h2>
 <div id="rankingList" class="panel">読み込み中...</div>
 <p class="small">ランキングはFirebaseから取得します。</p>
 </section>
-
+ 
 <section id="announcements" class="screen">
 <h2>📢 お知らせ</h2>
 <div id="announcementList" class="panel">お知らせを読み込み中...</div>
@@ -115,7 +115,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <button class="shopBtn" onclick="sendAnnouncement()">全員に送信</button>
 </div>
 </section>
-
+ 
 <section id="settings" class="screen">
 <h2>⚙️ 設定・プロフィール</h2>
 <div class="panel">
@@ -125,7 +125,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <div><button class="shopBtn" onclick="changeName()">名前を変更する</button></div>
 <p class="small">何回でも無料です。ほかの人が使っている名前には変更できません。</p>
 </div>
-
+ 
 <div class="panel" id="adminPanel" style="display:none">
 <h3>👑 管理者メニュー</h3>
 <p>自分のスコアのみ変更できます。</p>
@@ -139,14 +139,14 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <hr>
 <button class="shopBtn" onclick="adminLogout()">管理者ログアウト</button>
 </div>
-
+ 
 <div class="panel">
 <button class="shopBtn" onclick="saveGame()">💾 セーブ</button>
 <button class="shopBtn danger" onclick="resetLocalSave()">ローカルセーブをリセット</button>
 <p class="small">リセットすると、この端末に保存されたゲーム進行が消えます。</p>
 </div>
 </section>
-
+ 
 <nav id="menu">
 <button onclick="show('game')">🍣寿司</button>
 <button onclick="show('shop')">🏪ショップ</button>
@@ -154,7 +154,7 @@ hr{border:0;border-top:1px solid #eee;margin:15px 0}
 <button onclick="show('announcements')">📢お知らせ</button>
 <button onclick="show('settings')">⚙️設定</button>
 </nav>
-
+ 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
@@ -166,7 +166,7 @@ getFirestore,doc,getDoc,setDoc,deleteDoc,collection,
 query,orderBy,limit,onSnapshot,getDocs,where,addDoc,
 serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
+ 
 const firebaseConfig = {
 apiKey: "AIzaSyCG4o-lAQWoT2IatAbv09dekjRsMU0bxHs",
 authDomain: "sushi-clicker-7fa6d.firebaseapp.com",
@@ -176,19 +176,20 @@ messagingSenderId: "510507805110",
 appId: "1:510507805110:web:3fdc3a317883a3582fb917",
 measurementId: "G-KWWD4Z7S0R"
 };
-
+ 
 const ADMIN_UID = "hHrjBtML0NT8F0GSIG3YipkHFQ42";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
+ 
 let uid=null,isAdmin=false;
 let playerName=localStorage.getItem("playerName")||"";
 let sushi=0,power=1,auto=0;
 let chefPrice=50,knifePrice=100;
 let purchasedUpgrades={};
+let normalUpgradeLevels={};
 let miracleTimer=0;
-
+ 
 const upgradeDefinitions=[
 {id:"godKnife",name:"🔱 神の包丁",desc:"クリック +100",price:100000,type:"clickAdd",value:100,category:"normal"},
 {id:"sushiGodPower",name:"🌟 寿司神の力",desc:"クリック +500",price:1000000,type:"clickAdd",value:500,category:"normal"},
@@ -207,12 +208,20 @@ const upgradeDefinitions=[
 {id:"chefArmy",name:"🪖 職人軍団",desc:"自動生産 +50%",price:75000000,type:"autoMult",value:1.5,category:"special"},
 {id:"sushiMiracle",name:"💫 寿司の奇跡",desc:"10秒ごとに現在の自動生産10秒分を追加",price:500000000,type:"miracle",value:10,category:"special"}
 ];
+function normalUpgradePrice(u){
+ const level=Number(normalUpgradeLevels[u.id])||0;
+ return Math.floor(u.price*Math.pow(1.5,level));
+}
 function clickPower(){
+ let base=power;
+ for(const u of upgradeDefinitions){
+  if(u.category==="normal")base+=(Number(normalUpgradeLevels[u.id])||0)*u.value;
+ }
  let m=1;
  for(const u of upgradeDefinitions)if(purchasedUpgrades[u.id]){
   if(u.type==="allMult"||u.type==="clickMult")m*=u.value;
  }
- return power*m;
+ return base*m;
 }
 function autoPower(){
  let m=1;
@@ -230,30 +239,44 @@ function renderUpgrades(){
    const item=document.createElement("div");item.className="shopItem";
    const title=document.createElement("h3");title.textContent=u.name;
    const desc=document.createElement("p");desc.textContent=u.desc;
-   const price=document.createElement("p");price.textContent="価格："+formatNumber(u.price)+"🍣";
+   const price=document.createElement("p");
+   const isNormal=u.category==="normal";
+   const level=Number(normalUpgradeLevels[u.id])||0;
+   const nextPrice=isNormal?normalUpgradePrice(u):u.price;
+   price.textContent="価格："+formatNumber(nextPrice)+"🍣";
    const btn=document.createElement("button");btn.className="shopBtn";
    const owned=!!purchasedUpgrades[u.id];
-   btn.textContent=owned?"購入済み":"購入する";btn.disabled=owned;
-   if(owned){btn.style.opacity=".6";btn.style.cursor="default";}
-   else btn.addEventListener("click",()=>buyUpgrade(u.id));
+   if(isNormal){
+    btn.textContent="購入する（Lv."+level+"）";
+    btn.addEventListener("click",()=>buyUpgrade(u.id));
+   }else{
+    btn.textContent=owned?"購入済み":"購入する";btn.disabled=owned;
+    if(owned){btn.style.opacity=".6";btn.style.cursor="default";}
+    else btn.addEventListener("click",()=>buyUpgrade(u.id));
+   }
    item.append(title,desc,price,btn);target.appendChild(item);
   });
  }
 }
 function buyUpgrade(id){
  const u=upgradeDefinitions.find(x=>x.id===id);
- if(!u||purchasedUpgrades[id])return;
- if(sushi<u.price){alert("寿司が足りないよ");return;}
- sushi-=u.price;purchasedUpgrades[id]=true;
+ if(!u)return;
+ const isNormal=u.category==="normal";
+ if(!isNormal&&purchasedUpgrades[id])return;
+ const price=isNormal?normalUpgradePrice(u):u.price;
+ if(sushi<price){alert("寿司が足りないよ");return;}
+ sushi-=price;
+ if(isNormal)normalUpgradeLevels[id]=(Number(normalUpgradeLevels[id])||0)+1;
+ else purchasedUpgrades[id]=true;
  update();renderUpgrades();saveGame();
 }
 let rankingsUnsub=null,announcementsUnsub=null;
 let announcementCache=[];
 let authBusy=false;
-
+ 
 const $=id=>document.getElementById(id);
 const badgeUrl="https://images.seeklogo.com/logo-png/46/1/twitter-verified-badge-gold-logo-png_seeklogo-463184.png";
-
+ 
 function formatNumber(num){
 if(!Number.isFinite(Number(num)))return "0";
 num=Number(num);
@@ -276,7 +299,7 @@ $("saveText").style.display="block";
 setTimeout(()=>$("saveText").style.display="none",1000);
 }
 function saveGame(){
-localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,purchasedUpgrades}));
+localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,purchasedUpgrades,normalUpgradeLevels}));
 showSaveText();
 syncMyRanking().catch(e=>console.warn("ランキング保存:",e));
 }
@@ -290,6 +313,14 @@ auto=Number(d.auto)||0;
 chefPrice=Number(d.chefPrice)||50;
 knifePrice=Number(d.knifePrice)||100;
 purchasedUpgrades=d.purchasedUpgrades&&typeof d.purchasedUpgrades==="object"?d.purchasedUpgrades:{};
+normalUpgradeLevels=d.normalUpgradeLevels&&typeof d.normalUpgradeLevels==="object"?d.normalUpgradeLevels:{};
+// Ver.2.6初期版で通常強化を購入済みだった場合、Lv.1として引き継ぐ
+for(const u of upgradeDefinitions){
+ if(u.category==="normal"&&purchasedUpgrades[u.id]){
+  normalUpgradeLevels[u.id]=Math.max(1,Number(normalUpgradeLevels[u.id])||0);
+  delete purchasedUpgrades[u.id];
+ }
+}
 }
 }catch(e){console.warn(e);}
 }
@@ -334,7 +365,7 @@ e.preventDefault();clickSushi();
 }
 });
 $("startBtn").addEventListener("click",startGame);
-
+ 
 function validName(n){return !!n&&n.length<=16&&!/[<>]/.test(n);}
 async function nameIsTaken(name){
 const q=query(collection(db,"rankings"),where("nameLower","==",name.toLowerCase()),limit(1));
@@ -352,7 +383,7 @@ await syncMyRanking();update();alert(n+" で登録しました！");
 }catch(e){console.error(e);alert("登録できませんでした。Firebaseの接続・ルールを確認してください。");}
 }
 window.registerPlayer=registerPlayer;
-
+ 
 async function changeName(){
 const n=$("newNameInput").value.trim();
 if(!validName(n)){alert("1〜16文字で名前を入力してください");return;}
@@ -366,13 +397,13 @@ alert("名前を変更しました！");
 }catch(e){console.error(e);alert("名前変更に失敗しました。Firestoreルールを確認してください。");}
 }
 window.changeName=changeName;
-
+ 
 /* ランキング除外チェック */
 async function isRankingExcluded(targetUid){
 const snap=await getDoc(doc(db,"rankingExclusions",targetUid));
 return snap.exists();
 }
-
+ 
 /* 自分のランキング同期。除外中なら登録しない */
 async function syncMyRanking(){
 if(!uid||!playerName)return;
@@ -383,7 +414,7 @@ score:Math.max(0,Math.floor(sushi)),power:clickPower(),auto:autoPower(),
 updatedAt:serverTimestamp()
 },{merge:true});
 }
-
+ 
 async function loadRanking(){
 if(!uid){$("rankingList").textContent="ログイン中です...";return;}
 if(rankingsUnsub)rankingsUnsub();
@@ -400,7 +431,7 @@ $("rankingList").appendChild(row);
 });
 },e=>{$("rankingList").textContent="ランキングを取得できません: "+e.message;});
 }
-
+ 
 /* 管理者専用：プレイヤー一覧 */
 async function loadAdminPlayers(){
 if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ利用できます");return;}
@@ -413,11 +444,11 @@ getDocs(collection(db,"rankingExclusions"))
 ]);
 box.innerHTML="";
 const excludedIds=new Set(excludedSnap.docs.map(d=>d.id));
-
+ 
 const heading=document.createElement("h4");
 heading.textContent="🏆 ランキング登録中のプレイヤー";
 box.appendChild(heading);
-
+ 
 let activeCount=0;
 rankSnap.forEach(d=>{
 const v=d.data();
@@ -429,7 +460,7 @@ name.textContent=v.name||"名無し";
 const info=document.createElement("p");
 info.textContent="UID: "+d.id+" / スコア: "+formatNumber(v.score||0)+" / クリック力: "+formatNumber(v.power||1)+" / 自動: "+formatNumber(v.auto||0);
 row.append(name,info);
-
+ 
 if(d.id===ADMIN_UID){
 const note=document.createElement("p");
 note.className="small";
@@ -449,13 +480,13 @@ const empty=document.createElement("p");
 empty.textContent="ランキング登録中のプレイヤーはいません。";
 box.appendChild(empty);
 }
-
+ 
 const divider=document.createElement("hr");
 box.appendChild(divider);
 const excludedHeading=document.createElement("h4");
 excludedHeading.textContent="🚫 ランキングから除外中";
 box.appendChild(excludedHeading);
-
+ 
 let excludedCount=0;
 excludedSnap.forEach(d=>{
 const v=d.data();
@@ -483,18 +514,18 @@ console.error(e);
 box.textContent="一覧を取得できません: "+e.message;
 }
 }
-
+ 
 /* 管理者専用：ランキングから削除 */
 async function adminRemoveRanking(targetUid,data){
 if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ実行できます");return;}
 if(targetUid===ADMIN_UID){alert("管理者自身は削除できません");return;}
 if(!confirm("このプレイヤーをランキングから削除しますか？\n\nプロフィールとゲームデータは残ります。\nランキングへの自動復帰は停止されます。"))return;
-
+ 
 try{
 const rankingRef=doc(db,"rankings",targetUid);
 const current=await getDoc(rankingRef);
 const saved=current.exists()?current.data():data;
-
+ 
 await setDoc(doc(db,"rankingExclusions",targetUid),{
 name:saved.name||"名無し",
 nameLower:saved.nameLower||(saved.name||"").toLowerCase(),
@@ -512,12 +543,12 @@ console.error(e);
 alert("削除に失敗しました: "+e.message);
 }
 }
-
+ 
 /* 管理者専用：ランキングに復帰 */
 async function adminRestoreRanking(targetUid,data){
 if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ実行できます");return;}
 if(!confirm((data.name||"このプレイヤー")+" をランキングに復帰させますか？"))return;
-
+ 
 try{
 await setDoc(doc(db,"rankings",targetUid),{
 name:data.name||"名無し",
@@ -538,7 +569,7 @@ alert("復帰に失敗しました: "+e.message);
 window.loadAdminPlayers=loadAdminPlayers;
 window.adminRemoveRanking=adminRemoveRanking;
 window.adminRestoreRanking=adminRestoreRanking;
-
+ 
 function listenAnnouncements(){
 if(announcementsUnsub)announcementsUnsub();
 const q=query(collection(db,"announcements"),orderBy("createdAt","desc"),limit(30));
@@ -568,7 +599,7 @@ item.append(title,body,date);box.appendChild(item);
 });
 }
 window.hideToast=()=>{$("toast").style.display="none";};
-
+ 
 async function sendAnnouncement(){
 if(!isAdmin){alert("管理者のみ送信できます");return;}
 const title=$("announcementTitle").value.trim()||"⚡ ADMIN ABUSE ⚡";
@@ -584,7 +615,7 @@ alert("全プレイヤーにお知らせを送信しました");
 }catch(e){console.error(e);alert("送信できませんでした。Firestoreルールを確認してください。");}
 }
 window.sendAnnouncement=sendAnnouncement;
-
+ 
 async function adminSetOwnScore(){
 if(!isAdmin||uid!==ADMIN_UID){alert("管理者のみ利用できます");return;}
 const value=Number($("adminScoreInput").value);
@@ -594,7 +625,7 @@ try{await syncMyRanking();alert("自分のスコアを更新しました");}
 catch(e){alert("更新できませんでした: "+e.message);}
 }
 window.adminSetOwnScore=adminSetOwnScore;
-
+ 
 async function adminLogin(){
 const email=$("adminEmail").value.trim(),password=$("adminPassword").value;
 if(!email||!password){alert("メールアドレスとパスワードを入力してください");return;}
@@ -614,7 +645,7 @@ alert("管理者ログイン成功！");
 }catch(e){console.error(e);alert("ログイン失敗: "+e.message);}
 }
 window.adminLogin=adminLogin;
-
+ 
 async function adminLogout(){
 if(!isAdmin)return;
 try{
@@ -626,11 +657,11 @@ $("authStatus").textContent="ログアウトしました";
 }catch(e){console.error(e);alert("ログアウトに失敗しました: "+e.message);}
 }
 window.adminLogout=adminLogout;
-
+ 
 window.resetLocalSave=function(){
 if(!confirm("この端末のゲーム進行をリセットしますか？"))return;
 localStorage.removeItem("sushiSave");
-sushi=0;power=1;auto=0;chefPrice=50;knifePrice=100;purchasedUpgrades={};miracleTimer=0;renderUpgrades();
+sushi=0;power=1;auto=0;chefPrice=50;knifePrice=100;purchasedUpgrades={};normalUpgradeLevels={};miracleTimer=0;renderUpgrades();
 update();saveGame();
 };
 window.buyChef=function(amount){
@@ -651,7 +682,7 @@ sushi-=knifePrice;power++;knifePrice=Math.floor(knifePrice*1.15);bought++;
 if(!bought)alert("寿司が足りないよ");
 update();saveGame();
 };
-
+ 
 /* Firebase認証：保存済みログインを復元 */
 async function initializeAuth(){
 try{
@@ -668,13 +699,13 @@ console.error(e);
 }
 return;
 }
-
+ 
 uid=user.uid;
 isAdmin=uid===ADMIN_UID;
 $("adminPanel").style.display=isAdmin?"block":"none";
 $("adminAnnouncementPanel").style.display=isAdmin?"block":"none";
 $("authStatus").textContent=isAdmin?"管理者としてログイン中":"プレイヤーとしてログイン中";
-
+ 
 try{
 const ref=doc(db,"rankings",uid);
 const snap=await getDoc(ref);
@@ -688,7 +719,7 @@ localStorage.setItem("playerName",playerName);
 await syncMyRanking();
 }
 }catch(e){console.warn("プロフィール読み込み:",e);}
-
+ 
 update();
 listenAnnouncements();
 loadRanking();
@@ -698,12 +729,12 @@ $("authStatus").textContent="Firebaseログインエラー: "+e.message;
 console.error(e);
 }
 }
-
+ 
 loadGame();
 update();
 renderUpgrades();
 initializeAuth();
-
+ 
 setInterval(()=>{
  const currentAuto=autoPower();
  sushi+=currentAuto;
@@ -715,7 +746,7 @@ setInterval(()=>{
 },1000);
 setInterval(()=>saveGame(),15000);
 window.addEventListener("beforeunload",()=>{
-localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,purchasedUpgrades}));
+localStorage.setItem("sushiSave",JSON.stringify({sushi,power,auto,chefPrice,knifePrice,purchasedUpgrades,normalUpgradeLevels}));
 });
 </script>
 </body>
